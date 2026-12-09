@@ -69,6 +69,8 @@ Then move the card back to *Proposal* and again to *Won* and run 1B-3: the card 
 | 1C-3 | **Watch cards entering a phase (instant)** | Board *Make review*, Phase *Won* | Only the move to *Won* |
 | 1C-4 | **Watch new contacts (instant)** | none | Runs right after module 2 with the contact |
 | 1C-5 | **Watch new messages** | Board empty (key with `chat:read`) | Runs when the test contact sends a WhatsApp message |
+| 1C-6 | **Watch message status updates** | Board empty (key with `chat:read`) | Runs with `delivered` / `read` for a sent message; a failed template (e.g. 131047) runs with `status` failed and `errorCause` / `errorFix` filled |
+| 1C-7 | **Watch new conversations** | Board empty (key with `chat:read`) | Runs when a new test contact starts a conversation, with `cardId` filled when the board creates a card |
 
 Creating the webhook must create a subscription in Perpetuus (**Settings → Webhooks**, origin
 *Make*); deleting the webhook in Make must remove it.

@@ -31,7 +31,9 @@
     {
         "label": "Conversations",
         "modules": [
-            "watchNewMessages"
+            "watchNewMessages",
+            "watchMessageStatus",
+            "watchNewConversations"
         ]
     },
     {

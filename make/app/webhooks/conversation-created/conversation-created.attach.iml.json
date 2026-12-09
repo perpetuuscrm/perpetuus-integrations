@@ -1,0 +1,24 @@
+{
+    "url": "/webhook-subscriptions",
+    "method": "POST",
+    "body": {
+        "url": "{{webhook.url}}",
+        "events": [
+            "conversation.created"
+        ],
+        "boardId": "{{ifempty(parameters.boardId, undefined)}}",
+        "origin": "make",
+        "description": "Make: Watch new conversations"
+    },
+    "response": {
+        "data": {
+            "externalHookId": "{{body.data.id}}"
+        }
+    },
+    "log": {
+        "sanitize": [
+            "request.headers.authorization",
+            "response.body.data.secret"
+        ]
+    }
+}

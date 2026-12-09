@@ -1,0 +1,281 @@
+[
+    {
+        "name": "id",
+        "label": "Conversation ID",
+        "type": "text"
+    },
+    {
+        "name": "displayId",
+        "label": "Conversation number",
+        "type": "text"
+    },
+    {
+        "name": "status",
+        "label": "Status",
+        "type": "text"
+    },
+    {
+        "name": "channel",
+        "label": "Channel",
+        "type": "text"
+    },
+    {
+        "name": "inboxId",
+        "label": "Inbox ID",
+        "type": "text"
+    },
+    {
+        "name": "inboxName",
+        "label": "Inbox name",
+        "type": "text"
+    },
+    {
+        "name": "createdAt",
+        "label": "Created at",
+        "type": "date"
+    },
+    {
+        "name": "contactId",
+        "label": "Contact ID",
+        "type": "text"
+    },
+    {
+        "name": "contactName",
+        "label": "Contact name",
+        "type": "text"
+    },
+    {
+        "name": "contactEmail",
+        "label": "Contact email",
+        "type": "text"
+    },
+    {
+        "name": "contactPhone",
+        "label": "Contact phone",
+        "type": "text"
+    },
+    {
+        "name": "cardId",
+        "label": "Card ID",
+        "type": "text"
+    },
+    {
+        "name": "cardTitle",
+        "label": "Card title",
+        "type": "text"
+    },
+    {
+        "name": "boardId",
+        "label": "Board ID",
+        "type": "text"
+    },
+    {
+        "name": "phaseId",
+        "label": "Phase ID",
+        "type": "text"
+    },
+    {
+        "name": "phaseName",
+        "label": "Phase name",
+        "type": "text"
+    },
+    {
+        "name": "trackingSource",
+        "label": "Tracking source",
+        "type": "text"
+    },
+    {
+        "name": "trackingSourceId",
+        "label": "Tracking source ID (ad)",
+        "type": "text"
+    },
+    {
+        "name": "trackingSourceType",
+        "label": "Tracking source type",
+        "type": "text"
+    },
+    {
+        "name": "trackingSourceUrl",
+        "label": "Tracking source URL",
+        "type": "text"
+    },
+    {
+        "name": "trackingCtwaClid",
+        "label": "Click ID (CTWA)",
+        "type": "text"
+    },
+    {
+        "name": "conversation",
+        "label": "Conversation",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "id",
+                "label": "Conversation ID",
+                "type": "text"
+            },
+            {
+                "name": "displayId",
+                "label": "Conversation number",
+                "type": "text"
+            },
+            {
+                "name": "status",
+                "label": "Status",
+                "type": "text"
+            },
+            {
+                "name": "channel",
+                "label": "Channel",
+                "type": "text"
+            },
+            {
+                "name": "inbox",
+                "label": "Inbox",
+                "type": "collection",
+                "spec": [
+                    {
+                        "name": "id",
+                        "label": "Inbox ID",
+                        "type": "text"
+                    },
+                    {
+                        "name": "name",
+                        "label": "Name",
+                        "type": "text"
+                    }
+                ]
+            },
+            {
+                "name": "createdAt",
+                "label": "Created at",
+                "type": "date"
+            }
+        ]
+    },
+    {
+        "name": "contact",
+        "label": "Contact",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "documentId",
+                "label": "Contact ID",
+                "type": "text"
+            },
+            {
+                "name": "name",
+                "label": "Name",
+                "type": "text"
+            },
+            {
+                "name": "email",
+                "label": "Email",
+                "type": "text"
+            },
+            {
+                "name": "phone",
+                "label": "Phone",
+                "type": "text"
+            }
+        ]
+    },
+    {
+        "name": "card",
+        "label": "Card",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "documentId",
+                "label": "Card ID",
+                "type": "text"
+            },
+            {
+                "name": "title",
+                "label": "Title",
+                "type": "text"
+            },
+            {
+                "name": "board",
+                "label": "Board",
+                "type": "collection",
+                "spec": [
+                    {
+                        "name": "documentId",
+                        "label": "Board ID",
+                        "type": "text"
+                    },
+                    {
+                        "name": "name",
+                        "label": "Name",
+                        "type": "text"
+                    }
+                ]
+            },
+            {
+                "name": "currentPhase",
+                "label": "Phase",
+                "type": "collection",
+                "spec": [
+                    {
+                        "name": "documentId",
+                        "label": "Phase ID",
+                        "type": "text"
+                    },
+                    {
+                        "name": "name",
+                        "label": "Name",
+                        "type": "text"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "tracking",
+        "label": "Tracking",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "source",
+                "label": "Source",
+                "type": "text"
+            },
+            {
+                "name": "sourceId",
+                "label": "Source ID",
+                "type": "text"
+            },
+            {
+                "name": "sourceType",
+                "label": "Source type",
+                "type": "text"
+            },
+            {
+                "name": "sourceUrl",
+                "label": "Source URL",
+                "type": "text"
+            },
+            {
+                "name": "ctwaClid",
+                "label": "Click ID (CTWA)",
+                "type": "text"
+            }
+        ]
+    },
+    {
+        "name": "eventId",
+        "label": "Event ID",
+        "type": "text"
+    },
+    {
+        "name": "eventAt",
+        "label": "Event at",
+        "type": "date"
+    },
+    {
+        "name": "webhookEventId",
+        "label": "Webhook event ID",
+        "type": "text"
+    }
+]

@@ -1,0 +1,30 @@
+{
+    "condition": "{{body.type == 'conversation.created'}}",
+    "output": {
+        "{{...}}": "{{omit(body.data, 'id', 'displayId', 'status', 'channel', 'inboxId', 'inboxName', 'createdAt', 'contactId', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'phaseId', 'phaseName', 'trackingSource', 'trackingSourceId', 'trackingSourceType', 'trackingSourceUrl', 'trackingCtwaClid', 'eventId', 'eventAt', 'webhookEventId')}}",
+        "id": "{{body.data.conversation.id}}",
+        "displayId": "{{body.data.conversation.displayId}}",
+        "status": "{{body.data.conversation.status}}",
+        "channel": "{{body.data.conversation.channel}}",
+        "inboxId": "{{body.data.conversation.inbox.id}}",
+        "inboxName": "{{body.data.conversation.inbox.name}}",
+        "createdAt": "{{if(body.data.conversation.createdAt, parseDate(body.data.conversation.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.conversation.createdAt)}}",
+        "contactId": "{{body.data.contact.documentId}}",
+        "contactName": "{{body.data.contact.name}}",
+        "contactEmail": "{{body.data.contact.email}}",
+        "contactPhone": "{{body.data.contact.phone}}",
+        "cardId": "{{body.data.card.documentId}}",
+        "cardTitle": "{{body.data.card.title}}",
+        "boardId": "{{body.data.card.board.documentId}}",
+        "phaseId": "{{body.data.card.currentPhase.documentId}}",
+        "phaseName": "{{body.data.card.currentPhase.name}}",
+        "trackingSource": "{{body.data.tracking.source}}",
+        "trackingSourceId": "{{body.data.tracking.sourceId}}",
+        "trackingSourceType": "{{body.data.tracking.sourceType}}",
+        "trackingSourceUrl": "{{body.data.tracking.sourceUrl}}",
+        "trackingCtwaClid": "{{body.data.tracking.ctwaClid}}",
+        "eventId": "{{body.data.conversation.id}}",
+        "eventAt": "{{if(ifempty(body.data.conversation.createdAt, body.timestamp), parseDate(ifempty(body.data.conversation.createdAt, body.timestamp), 'YYYY-MM-DDTHH:mm:ss.SSSZ'), ifempty(body.data.conversation.createdAt, body.timestamp))}}",
+        "webhookEventId": "{{body.id}}"
+    }
+}

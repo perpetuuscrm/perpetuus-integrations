@@ -160,6 +160,8 @@ const OUT = {
   event: tableKeys('4.4'),
   instant: tableKeys('5.8'),
   message: tableKeys('5.9').filter((k) => !['eventAt', 'eventId'].includes(k)),
+  messageStatus: tableKeys('5.10'),
+  conversation: tableKeys('5.11'),
   upsert: ['created', 'matchedBy', 'otherMatchIds'],
 };
 for (const key of OUT.upsert) {
@@ -188,6 +190,8 @@ const OPS = {
   watchCardsEnteredPhaseInstant: { op: 'cardEnteredPhase', type: 'instant_trigger', inputs: entradaKeys('5.3'), output: [...OUT.card, ...OUT.event, ...OUT.instant], events: ['card.created', 'card.phase_changed'] },
   watchNewContactsInstant: { op: 'newContact', type: 'instant_trigger', inputs: [], output: [...OUT.contact, ...OUT.event, 'webhookEventId'], events: ['contact.created'] },
   watchNewMessages: { op: 'newMessage', type: 'instant_trigger', inputs: entradaKeys('5.9'), output: [...OUT.message, ...OUT.event, 'webhookEventId'], events: ['message.received'] },
+  watchMessageStatus: { op: 'messageStatusUpdated', type: 'instant_trigger', inputs: entradaKeys('5.10'), output: [...OUT.messageStatus, ...OUT.event, 'webhookEventId'], events: ['message.status_updated'] },
+  watchNewConversations: { op: 'conversationCreated', type: 'instant_trigger', inputs: entradaKeys('5.11'), output: [...OUT.conversation, ...OUT.event, 'webhookEventId'], events: ['conversation.created'] },
 };
 for (const key of ['webhookEventId', 'previousPhaseId', 'previousPhaseName']) {
   if (!OUT.instant.includes(key)) fail('docs/v1-contract.md', `§5.8 does not define \`${key}\``);

@@ -58,6 +58,8 @@ blocked for external developers and needs a separate request to Make.
 | Cards | `watchCardsEnteredPhaseInstant` | Watch cards entering a phase (instant) | Instant trigger (webhook `cardEnteredPhase`) | `cardEnteredPhase` | attach/detach (`card.created`, `card.phase_changed`) |
 | Contacts | `watchNewContactsInstant` | Watch new contacts (instant) | Instant trigger (webhook `contactCreated`) | `newContact` | attach/detach (`contact.created`) |
 | Conversations | `watchNewMessages` | Watch new messages | Instant trigger (webhook `messageReceived`) | `newMessage` | attach/detach (`message.received`, `chat:read`) |
+| Conversations | `watchMessageStatus` | Watch message status updates | Instant trigger (webhook `messageStatusUpdated`) | `messageStatusUpdated` | attach/detach (`message.status_updated`, `chat:read`) |
+| Conversations | `watchNewConversations` | Watch new conversations | Instant trigger (webhook `conversationCreated`) | `conversationCreated` | attach/detach (`conversation.created`, `chat:read`) |
 | Cards | `watchNewCards` | Watch new cards | Trigger (polling) | `newCard` | `GET /boards/{boardId}/cards` |
 | Cards | `watchCardsEnteredPhase` | Watch cards entering a phase | Trigger (polling) | `cardEnteredPhase` | `GET /boards/{boardId}/cards` |
 | Contacts | `watchNewContacts` | Watch new contacts | Trigger (polling) | `newContact` | `GET /contacts` |

@@ -278,6 +278,38 @@
                     "samples": "modules/watch-new-messages/watch-new-messages.samples.iml.json",
                     "scope": null
                 }
+            },
+            "watchMessageStatus": {
+                "label": "Watch message status updates",
+                "description": "Triggers instantly when a WhatsApp message you sent is delivered, read or fails. A failed message comes with the explained error. The API key needs the chat:read scope.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "messageStatusUpdated",
+                "codeFiles": {
+                    "communication": "modules/watch-message-status/watch-message-status.communication.iml.json",
+                    "staticParams": "modules/watch-message-status/watch-message-status.static-params.iml.json",
+                    "interface": "modules/watch-message-status/watch-message-status.interface.iml.json",
+                    "samples": "modules/watch-message-status/watch-message-status.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchNewConversations": {
+                "label": "Watch new conversations",
+                "description": "Triggers instantly when a conversation starts, with the card the board created, if any. The API key needs the chat:read scope.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "conversationCreated",
+                "codeFiles": {
+                    "communication": "modules/watch-new-conversations/watch-new-conversations.communication.iml.json",
+                    "staticParams": "modules/watch-new-conversations/watch-new-conversations.static-params.iml.json",
+                    "interface": "modules/watch-new-conversations/watch-new-conversations.interface.iml.json",
+                    "samples": "modules/watch-new-conversations/watch-new-conversations.samples.iml.json",
+                    "scope": null
+                }
             }
         },
         "function": {},
@@ -402,6 +434,30 @@
                     "params": "webhooks/message-received/message-received.params.iml.json",
                     "attach": "webhooks/message-received/message-received.attach.iml.json",
                     "detach": "webhooks/message-received/message-received.detach.iml.json"
+                }
+            },
+            "messageStatusUpdated": {
+                "label": "Message status updated",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/message-status-updated/message-status-updated.communication.iml.json",
+                    "params": "webhooks/message-status-updated/message-status-updated.params.iml.json",
+                    "attach": "webhooks/message-status-updated/message-status-updated.attach.iml.json",
+                    "detach": "webhooks/message-status-updated/message-status-updated.detach.iml.json"
+                }
+            },
+            "conversationCreated": {
+                "label": "New conversation",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/conversation-created/conversation-created.communication.iml.json",
+                    "params": "webhooks/conversation-created/conversation-created.params.iml.json",
+                    "attach": "webhooks/conversation-created/conversation-created.attach.iml.json",
+                    "detach": "webhooks/conversation-created/conversation-created.detach.iml.json"
                 }
             }
         },

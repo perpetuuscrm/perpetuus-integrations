@@ -1,0 +1,70 @@
+{
+    "id": "98770",
+    "status": "failed",
+    "direction": "outgoing",
+    "occurredAt": "2026-11-19T19:05:00.000Z",
+    "errorCode": 131047,
+    "errorTitle": "Re-engagement message",
+    "errorRaw": "131047: Re-engagement message",
+    "errorCategory": "janela_24h",
+    "errorFault": "usuario",
+    "errorRetryable": false,
+    "errorCause": "A última mensagem do contato foi há mais de 24 horas, e fora dessa janela o WhatsApp só aceita template aprovado.",
+    "errorFix": "Envie um template aprovado para reabrir a conversa. Mensagem de texto livre só depois que o contato responder.",
+    "errorKnown": true,
+    "conversationId": "cv_42",
+    "inboxId": "ib_7",
+    "contactId": "ct7h2k9q4w1e8r5t3y6u0i",
+    "contactName": "Maria Silva",
+    "contactEmail": "maria.silva@example.com",
+    "contactPhone": "+5511999990000",
+    "cardId": "cd3f8a1b6c9d2e7f4a0b5c",
+    "cardTitle": "Maria Silva - Website",
+    "boardId": "bd1a2b3c4d5e6f7a8b9c0d",
+    "phaseId": "ph9z8y7x6w5v4u3t2s1r0q",
+    "phaseName": "Proposal",
+    "message": {
+        "id": "98770",
+        "direction": "outgoing",
+        "status": "failed",
+        "error": {
+            "code": 131047,
+            "title": "Re-engagement message",
+            "raw": "131047: Re-engagement message",
+            "explanation": {
+                "locale": "pt-BR",
+                "known": true,
+                "category": "janela_24h",
+                "fault": "usuario",
+                "retryable": false,
+                "cause": "A última mensagem do contato foi há mais de 24 horas, e fora dessa janela o WhatsApp só aceita template aprovado.",
+                "fix": "Envie um template aprovado para reabrir a conversa. Mensagem de texto livre só depois que o contato responder."
+            }
+        }
+    },
+    "conversation": {
+        "id": "cv_42",
+        "inboxId": "ib_7"
+    },
+    "contact": {
+        "documentId": "ct7h2k9q4w1e8r5t3y6u0i",
+        "name": "Maria Silva",
+        "email": "maria.silva@example.com",
+        "phone": "+5511999990000"
+    },
+    "card": {
+        "documentId": "cd3f8a1b6c9d2e7f4a0b5c",
+        "title": "Maria Silva - Website",
+        "board": {
+            "documentId": "bd1a2b3c4d5e6f7a8b9c0d",
+            "name": "Sales"
+        },
+        "currentPhase": {
+            "documentId": "ph9z8y7x6w5v4u3t2s1r0q",
+            "name": "Proposal"
+        }
+    },
+    "eventId": "98770:failed",
+    "eventAt": "2026-11-19T19:05:00.000Z",
+    "webhookEventId": "evt_8c3d1f2a6b4e4a7d9e102f5c"
+}

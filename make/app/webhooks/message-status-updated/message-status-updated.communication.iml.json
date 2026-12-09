@@ -1,0 +1,33 @@
+{
+    "condition": "{{body.type == 'message.status_updated'}}",
+    "output": {
+        "{{...}}": "{{omit(body.data, 'id', 'status', 'direction', 'occurredAt', 'errorCode', 'errorTitle', 'errorRaw', 'errorCategory', 'errorFault', 'errorRetryable', 'errorCause', 'errorFix', 'errorKnown', 'conversationId', 'inboxId', 'contactId', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'phaseId', 'phaseName', 'eventId', 'eventAt', 'webhookEventId')}}",
+        "id": "{{body.data.message.id}}",
+        "status": "{{body.data.message.status}}",
+        "direction": "{{body.data.message.direction}}",
+        "occurredAt": "{{if(body.data.occurredAt, parseDate(body.data.occurredAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.occurredAt)}}",
+        "errorCode": "{{body.data.message.error.code}}",
+        "errorTitle": "{{body.data.message.error.title}}",
+        "errorRaw": "{{body.data.message.error.raw}}",
+        "errorCategory": "{{body.data.message.error.explanation.category}}",
+        "errorFault": "{{body.data.message.error.explanation.fault}}",
+        "errorRetryable": "{{body.data.message.error.explanation.retryable}}",
+        "errorCause": "{{body.data.message.error.explanation.cause}}",
+        "errorFix": "{{body.data.message.error.explanation.fix}}",
+        "errorKnown": "{{body.data.message.error.explanation.known}}",
+        "conversationId": "{{body.data.conversation.id}}",
+        "inboxId": "{{body.data.conversation.inboxId}}",
+        "contactId": "{{body.data.contact.documentId}}",
+        "contactName": "{{body.data.contact.name}}",
+        "contactEmail": "{{body.data.contact.email}}",
+        "contactPhone": "{{body.data.contact.phone}}",
+        "cardId": "{{body.data.card.documentId}}",
+        "cardTitle": "{{body.data.card.title}}",
+        "boardId": "{{body.data.card.board.documentId}}",
+        "phaseId": "{{body.data.card.currentPhase.documentId}}",
+        "phaseName": "{{body.data.card.currentPhase.name}}",
+        "eventId": "{{body.data.message.id}}:{{body.data.message.status}}",
+        "eventAt": "{{if(ifempty(body.data.occurredAt, body.timestamp), parseDate(ifempty(body.data.occurredAt, body.timestamp), 'YYYY-MM-DDTHH:mm:ss.SSSZ'), ifempty(body.data.occurredAt, body.timestamp))}}",
+        "webhookEventId": "{{body.id}}"
+    }
+}
