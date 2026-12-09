@@ -371,6 +371,8 @@ para quem já usa e onde a plataforma precisa (n8n sem URL pública, Task Comple
 | `cardEnteredPhase` | `card.created` + `card.phase_changed` | `boardId` (obrigatório), `phaseId` (opcional) | fase: `toPhase` na mudança, `currentPhase` na criação |
 | `newContact` | `contact.created` | nenhuma | — |
 | `newMessage` | `message.received` (escopo `chat:read`) | `boardId` (opcional) | — |
+| `messageStatusUpdated` | `message.status_updated` (escopo `chat:read`) | `boardId` (opcional) | — |
+| `conversationCreated` | `conversation.created` (escopo `chat:read`) | `boardId` (opcional) | — |
 
 Ciclo de vida:
 
@@ -399,15 +401,15 @@ Notas por plataforma:
   criados antes continuam na v1 (polling, sem mudança). O polling segue como node próprio,
   `Perpetuus Polling Trigger`, para Task Completed e para n8n que a API não alcança por HTTPS.
 - **Zapier**: REST Hooks em chaves novas (`newCardInstant`, `cardEnteredPhaseInstant`,
-  `newContactInstant`, `newMessage`), porque trocar polling → hook numa chave existente quebra os
+  `newContactInstant`, `newMessage`, `messageStatusUpdated`, `conversationCreated`), porque trocar polling → hook numa chave existente quebra os
   Zaps. As chaves de polling (`newCard`, `cardEnteredPhase`, `newContact`) ficam ocultas e
   continuam funcionando. `performList` usa os registros reais mais recentes (as mesmas rotas do
   polling) e, sem registros, `GET /webhook-subscriptions/samples?event=…`; New Message usa só os
-  samples.
+  samples; Message Status Updated e New Conversation também (não há polling para eles).
 - **Make**: webhooks dedicados com attach/detach (`cardCreated`, `cardEnteredPhase`,
-  `contactCreated`, `messageReceived`) e módulos `instant_trigger` novos
+  `contactCreated`, `messageReceived`, `messageStatusUpdated`, `conversationCreated`) e módulos `instant_trigger` novos
   (`watchNewCardsInstant`, `watchCardsEnteredPhaseInstant`, `watchNewContactsInstant`,
-  `watchNewMessages`). Os módulos de polling continuam iguais.
+  `watchNewMessages`, `watchMessageStatus`, `watchNewConversations`). Os módulos de polling continuam iguais.
 
 ### 5.8 Campos extras dos gatilhos instantâneos
 
@@ -427,6 +429,14 @@ Notas por plataforma:
 | `eventId` | `{messageId}` (Zapier: `id` = `eventId`, a mensagem também sai em `messageId`) |
 | Saída | Message (abaixo) + `eventId` + `eventAt` + `webhookEventId` |
 | Escopo | `chat:read` |
+
+`cardId` e os campos do card são o card **mais recente** da conversa (com `boardId` na inscrição, o card daquele board), a mesma regra de `message.status_updated`.
+
+**Botões e listas (API 1.3.0, ainda não mapeado nos conectores):** o `data` de `message.received` traz
+`interactiveReply` (`{ id, title, type: 'button_reply' | 'list_reply', source: 'template' | null }`,
+`null` em mensagem comum) quando o contato toca um botão ou item de lista do WhatsApp. A saída do
+`newMessage` não expõe o campo hoje (`content` já traz o título). Expor `interactiveReplyId` e
+`interactiveReplyTitle` nos três conectores é aditivo e fica como próximo passo.
 
 | Campo | Tipo | Origem (`data`) |
 |-------|------|-----------------|
@@ -450,6 +460,88 @@ Notas por plataforma:
 | `boardId` | string \| null | `card.board.documentId` |
 | `phaseId` | string \| null | `card.currentPhase.documentId` |
 | `phaseName` | string \| null | `card.currentPhase.name` |
+
+### 5.10 Message Status Updated (`messageStatusUpdated`)
+
+| Item | Valor |
+|------|-------|
+| Entrada | `boardId` (opcional; só conversas ligadas a um card do board) |
+| Evento | `message.status_updated` (só webhook; não há polling) |
+| `eventAt` | `occurredAt` |
+| `eventId` | `{messageId}:{status}` (cada status de cada mensagem é um evento; Zapier: `id` = `eventId`, a mensagem também sai em `messageId`) |
+| Saída | campos abaixo + `eventId` + `eventAt` + `webhookEventId` |
+| Escopo | `chat:read` |
+
+Só mensagem **enviada** (`outgoing`) de **WhatsApp**, com status final (`delivered`, `read`, `failed`;
+`sent` não é emitido). Os campos `error*` vêm preenchidos só em `failed`; `errorCause` e `errorFix`
+são a explicação da Perpetuus, em pt-BR (`data.message.error.explanation`). `cardId` e os campos do
+card são o card **mais recente** da conversa (com `boardId` na inscrição, o card daquele board).
+
+| Campo | Tipo | Origem (`data`) |
+|-------|------|-----------------|
+| `id` | string | `message.id` |
+| `status` | string | `message.status` |
+| `direction` | string | `message.direction` (sempre `outgoing`) |
+| `occurredAt` | ISO string \| null | `occurredAt` |
+| `errorCode` | number \| null | `message.error.code` |
+| `errorTitle` | string \| null | `message.error.title` |
+| `errorRaw` | string \| null | `message.error.raw` |
+| `errorCategory` | string \| null | `message.error.explanation.category` |
+| `errorFault` | string \| null | `message.error.explanation.fault` |
+| `errorRetryable` | boolean \| null | `message.error.explanation.retryable` |
+| `errorCause` | string \| null | `message.error.explanation.cause` |
+| `errorFix` | string \| null | `message.error.explanation.fix` |
+| `errorKnown` | boolean \| null | `message.error.explanation.known` |
+| `conversationId` | string \| null | `conversation.id` |
+| `inboxId` | string \| null | `conversation.inboxId` |
+| `contactId` | string \| null | `contact.documentId` |
+| `contactName` | string \| null | `contact.name` |
+| `contactEmail` | string \| null | `contact.email` |
+| `contactPhone` | string \| null | `contact.phone` |
+| `cardId` | string \| null | `card.documentId` |
+| `cardTitle` | string \| null | `card.title` |
+| `boardId` | string \| null | `card.board.documentId` |
+| `phaseId` | string \| null | `card.currentPhase.documentId` |
+| `phaseName` | string \| null | `card.currentPhase.name` |
+
+### 5.11 New Conversation (`conversationCreated`)
+
+| Item | Valor |
+|------|-------|
+| Entrada | `boardId` (opcional; só conversas cujo card é desse board) |
+| Evento | `conversation.created` (só webhook; não há polling) |
+| `eventAt` | `createdAt` |
+| `eventId` | `{conversationId}` (Zapier: `id` = `eventId`, a conversa também sai em `conversationId`) |
+| Saída | campos abaixo + `eventId` + `eventAt` + `webhookEventId` |
+| Escopo | `chat:read` |
+
+`cardId` e os campos do card vêm vazios quando o board não criou card para a conversa (e então o
+filtro por `boardId` não a deixa passar). Os campos `tracking*` vêm vazios quando a conversa não
+veio de um anúncio de clique para o WhatsApp.
+
+| Campo | Tipo | Origem (`data`) |
+|-------|------|-----------------|
+| `id` | string | `conversation.id` |
+| `displayId` | string \| null | `conversation.displayId` |
+| `status` | string \| null | `conversation.status` |
+| `channel` | string \| null | `conversation.channel` (ex.: `whatsapp`) |
+| `inboxId` | string \| null | `conversation.inbox.id` |
+| `inboxName` | string \| null | `conversation.inbox.name` |
+| `createdAt` | ISO string \| null | `conversation.createdAt` |
+| `contactId` | string \| null | `contact.documentId` |
+| `contactName` | string \| null | `contact.name` |
+| `contactEmail` | string \| null | `contact.email` |
+| `contactPhone` | string \| null | `contact.phone` |
+| `cardId` | string \| null | `card.documentId` |
+| `cardTitle` | string \| null | `card.title` |
+| `boardId` | string \| null | `card.board.documentId` |
+| `phaseId` | string \| null | `card.currentPhase.documentId` |
+| `phaseName` | string \| null | `card.currentPhase.name` |
+| `trackingSource` | string \| null | `tracking.source` |
+| `trackingSourceId` | string \| null | `tracking.sourceId` |
+| `trackingSourceType` | string \| null | `tracking.sourceType` |
+| `trackingSourceUrl` | string \| null | `tracking.sourceUrl` |
+| `trackingCtwaClid` | string \| null | `tracking.ctwaClid` |
 
 ---
 
