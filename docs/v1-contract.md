@@ -162,6 +162,8 @@ como o Make trata campos sem valor.
 | `name` | string | `name` |
 | `email` | string \| null | `email` |
 | `phone` | string \| null | `phone` (E.164 quando gravado pelo upsert) |
+| `whatsappUserId` | string \| null | `whatsappUserId` (ID do WhatsApp, o BSUID da Meta; API 1.3.0, somente leitura) |
+| `whatsappUsername` | string \| null | `whatsappUsername` (@username do WhatsApp, só exibição; API 1.3.0) |
 | `contactType` | `"person"` \| `"company"` \| null | `contact_type` (`pessoa` → `person`, `empresa` → `company`) |
 | `cpf` | string \| null | `cpf` |
 | `cnpj` | string \| null | `cnpj` |
@@ -192,6 +194,8 @@ Saída do upsert: Contact + `created` (boolean, `meta.created`), `matchedBy`
 | `contactName` | string \| null | `contact.name` |
 | `contactEmail` | string \| null | `contact.email` |
 | `contactPhone` | string \| null | `contact.phone` |
+| `contactWhatsappUserId` | string \| null | `contact.whatsappUserId` |
+| `contactWhatsappUsername` | string \| null | `contact.whatsappUsername` |
 | `value` | number \| null | `value` (decimal → número) |
 | `dueDate` | ISO string \| null | `dueDate` |
 | `description` | string \| null | `description` |
@@ -432,11 +436,16 @@ Notas por plataforma:
 
 `cardId` e os campos do card são o card **mais recente** da conversa (com `boardId` na inscrição, o card daquele board), a mesma regra de `message.status_updated`.
 
-**Botões e listas (API 1.3.0, ainda não mapeado nos conectores):** o `data` de `message.received` traz
-`interactiveReply` (`{ id, title, type: 'button_reply' | 'list_reply', source: 'template' | null }`,
-`null` em mensagem comum) quando o contato toca um botão ou item de lista do WhatsApp. A saída do
-`newMessage` não expõe o campo hoje (`content` já traz o título). Expor `interactiveReplyId` e
-`interactiveReplyTitle` nos três conectores é aditivo e fica como próximo passo.
+**Botões e listas (API 1.3.0):** o `data` de `message.received` traz `interactiveReply`
+(`{ id, title, type: 'button_reply' | 'list_reply', source: 'template' | null }`, `null` em mensagem
+comum) quando o contato toca um botão ou item de lista do WhatsApp. n8n, Zapier e Pluga expõem
+`interactiveReplyId`, `interactiveReplyTitle`, `interactiveReplyType` e `interactiveReplySource`
+(todos `null` em mensagem comum). O Make repassa o objeto `interactiveReply` como veio.
+
+**Contato do WhatsApp sem telefone (API 1.3.0):** o contato pode vir só com `whatsappUserId`, com
+`phone` e `email` nulos. n8n, Zapier e Pluga expõem `whatsappUserId` / `whatsappUsername` no Contact
+e `contactWhatsappUserId` / `contactWhatsappUsername` no Card e nos eventos de conversa. O Make
+repassa o objeto `contact` com os dois campos.
 
 | Campo | Tipo | Origem (`data`) |
 |-------|------|-----------------|
@@ -455,11 +464,17 @@ Notas por plataforma:
 | `contactName` | string \| null | `contact.name` |
 | `contactEmail` | string \| null | `contact.email` |
 | `contactPhone` | string \| null | `contact.phone` |
+| `contactWhatsappUserId` | string \| null | `contact.whatsappUserId` |
+| `contactWhatsappUsername` | string \| null | `contact.whatsappUsername` |
 | `cardId` | string \| null | `card.documentId` |
 | `cardTitle` | string \| null | `card.title` |
 | `boardId` | string \| null | `card.board.documentId` |
 | `phaseId` | string \| null | `card.currentPhase.documentId` |
 | `phaseName` | string \| null | `card.currentPhase.name` |
+| `interactiveReplyId` | string \| null | `interactiveReply.id` |
+| `interactiveReplyTitle` | string \| null | `interactiveReply.title` |
+| `interactiveReplyType` | string \| null | `interactiveReply.type` (`button_reply` \| `list_reply`) |
+| `interactiveReplySource` | string \| null | `interactiveReply.source` (`template` \| null) |
 
 ### 5.10 Message Status Updated (`messageStatusUpdated`)
 
@@ -498,6 +513,8 @@ card são o card **mais recente** da conversa (com `boardId` na inscrição, o c
 | `contactName` | string \| null | `contact.name` |
 | `contactEmail` | string \| null | `contact.email` |
 | `contactPhone` | string \| null | `contact.phone` |
+| `contactWhatsappUserId` | string \| null | `contact.whatsappUserId` |
+| `contactWhatsappUsername` | string \| null | `contact.whatsappUsername` |
 | `cardId` | string \| null | `card.documentId` |
 | `cardTitle` | string \| null | `card.title` |
 | `boardId` | string \| null | `card.board.documentId` |
@@ -532,6 +549,8 @@ veio de um anúncio de clique para o WhatsApp.
 | `contactName` | string \| null | `contact.name` |
 | `contactEmail` | string \| null | `contact.email` |
 | `contactPhone` | string \| null | `contact.phone` |
+| `contactWhatsappUserId` | string \| null | `contact.whatsappUserId` |
+| `contactWhatsappUsername` | string \| null | `contact.whatsappUsername` |
 | `cardId` | string \| null | `card.documentId` |
 | `cardTitle` | string \| null | `card.title` |
 | `boardId` | string \| null | `card.board.documentId` |
