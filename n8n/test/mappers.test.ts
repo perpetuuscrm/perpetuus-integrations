@@ -25,6 +25,8 @@ describe('toCard', () => {
 			contactName: 'Ana',
 			contactEmail: 'ana@acme.com',
 			contactPhone: '+5511999999999',
+			contactWhatsappUserId: null,
+			contactWhatsappUsername: null,
 			value: 1500.5,
 			dueDate: null,
 			description: null,
@@ -74,7 +76,14 @@ describe('toContact / toUpsertedContact', () => {
 			createdAt: '2026-11-16T09:00:00.000Z',
 		});
 		expect(contact).toMatchObject({ id: 'ct1', contactType: 'company', postalCode: '01000-000', phone: null, customFields: { origem: 'n8n' } });
-		expect(Object.keys(contact)).toHaveLength(15);
+		expect(Object.keys(contact)).toHaveLength(17);
+	});
+
+	it('maps the WhatsApp ID of a contact without phone', () => {
+		const contact = toContact({ documentId: 'ct2', phone: null, whatsappUserId: 'BR.13491208655302741918', whatsappUsername: 'ana' });
+		expect(contact).toMatchObject({ phone: null, whatsappUserId: 'BR.13491208655302741918', whatsappUsername: 'ana' });
+		const card = toCard({ documentId: 'c3', contact: { documentId: 'ct2', whatsappUserId: 'BR.13491208655302741918' } });
+		expect(card).toMatchObject({ contactPhone: null, contactWhatsappUserId: 'BR.13491208655302741918', contactWhatsappUsername: null });
 	});
 
 	it('adds created, matchedBy and otherMatchIds from meta', () => {

@@ -128,16 +128,20 @@ Known limits of polling:
 
 Every operation returns flat objects with the same keys every time (missing values are `null`):
 
-- **Contact**: `id`, `name`, `email`, `phone`, `contactType` (`person`/`company`), `cpf`,
+- **Contact**: `id`, `name`, `email`, `phone`, `whatsappUserId`, `whatsappUsername`, `contactType` (`person`/`company`), `cpf`,
   `cnpj`, `address`, `city`, `state`, `country`, `postalCode`, `customFields`, `createdAt`,
   `updatedAt`. Create or Update adds `created`, `matchedBy` and `otherMatchIds`.
 - **Card**: `id`, `title`, `boardId`, `phaseId`, `phaseName`, `phaseEnteredAt`, `contactId`,
-  `contactName`, `contactEmail`, `contactPhone`, `value`, `dueDate`, `description`, `tagIds`,
+  `contactName`, `contactEmail`, `contactPhone`, `contactWhatsappUserId`, `contactWhatsappUsername`, `value`, `dueDate`, `description`, `tagIds`,
   `tagNames`, `fields` (custom field values by slug), `createdAt`, `updatedAt`.
 - **Task**: `id`, `name`, `description`, `type`, `priority`, `status`, `dueDate`,
   `completedAt`, `cardId`, `cardTitle`, `assigneeIds`, `createdAt`, `updatedAt`.
 
-Trigger items also have `eventId` (deduplication key) and `eventAt` (event time).
+Trigger items also have `eventId` (deduplication key) and `eventAt` (event time). New Message
+also has `interactiveReplyId`, `interactiveReplyTitle`, `interactiveReplyType` and
+`interactiveReplySource` when the contact taps a WhatsApp button or list option (`null` for a plain
+message). A WhatsApp contact can come with only `whatsappUserId` (the WhatsApp ID), without phone or
+email.
 
 ## Limits and errors
 

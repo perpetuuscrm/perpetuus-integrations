@@ -11,6 +11,8 @@ export interface Contact {
 	name: string | null;
 	email: string | null;
 	phone: string | null;
+	whatsappUserId: string | null;
+	whatsappUsername: string | null;
 	contactType: 'person' | 'company' | null;
 	cpf: string | null;
 	cnpj: string | null;
@@ -42,6 +44,8 @@ export interface Card {
 	contactName: string | null;
 	contactEmail: string | null;
 	contactPhone: string | null;
+	contactWhatsappUserId: string | null;
+	contactWhatsappUsername: string | null;
 	value: number | null;
 	dueDate: string | null;
 	description: string | null;
@@ -152,6 +156,8 @@ export function toContact(raw: Raw): Contact {
 		name: str(raw.name),
 		email: str(raw.email),
 		phone: str(raw.phone),
+		whatsappUserId: str(raw.whatsappUserId),
+		whatsappUsername: str(raw.whatsappUsername),
 		contactType: contactTypeFromApi(raw.contact_type),
 		cpf: str(raw.cpf),
 		cnpj: str(raw.cnpj),
@@ -214,6 +220,8 @@ export function toCard(raw: Raw, fallbackBoardId?: string): Card {
 		contactName: contact ? str(contact.name) : null,
 		contactEmail: contact ? str(contact.email) : null,
 		contactPhone: contact ? str(contact.phone) : null,
+		contactWhatsappUserId: contact ? str(contact.whatsappUserId) : null,
+		contactWhatsappUsername: contact ? str(contact.whatsappUsername) : null,
 		value: num(raw.value),
 		dueDate: str(raw.dueDate),
 		description: str(raw.description),

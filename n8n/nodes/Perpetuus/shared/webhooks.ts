@@ -200,11 +200,18 @@ export interface Message {
 	contactName: string | null;
 	contactEmail: string | null;
 	contactPhone: string | null;
+	contactWhatsappUserId: string | null;
+	contactWhatsappUsername: string | null;
 	cardId: string | null;
 	cardTitle: string | null;
 	boardId: string | null;
 	phaseId: string | null;
 	phaseName: string | null;
+	/** Button or list option the contact tapped (WhatsApp Cloud); null for a plain message. */
+	interactiveReplyId: string | null;
+	interactiveReplyTitle: string | null;
+	interactiveReplyType: string | null;
+	interactiveReplySource: string | null;
 }
 
 /** Flat output of New Message (`message.received`), in the style of the other objects. */
@@ -216,6 +223,7 @@ export function toMessage(data: Raw): Message {
 	const card = isObject(data.card) ? data.card : {};
 	const board = isObject(card.board) ? card.board : {};
 	const phase = isObject(card.currentPhase) ? card.currentPhase : {};
+	const interactive = isObject(data.interactiveReply) ? data.interactiveReply : {};
 	return {
 		id: str(message.id),
 		content: typeof message.content === 'string' ? message.content : '',
@@ -234,11 +242,17 @@ export function toMessage(data: Raw): Message {
 		contactName: str(contact.name),
 		contactEmail: str(contact.email),
 		contactPhone: str(contact.phone),
+		contactWhatsappUserId: str(contact.whatsappUserId),
+		contactWhatsappUsername: str(contact.whatsappUsername),
 		cardId: str(card.documentId),
 		cardTitle: str(card.title),
 		boardId: str(board.documentId),
 		phaseId: str(phase.documentId),
 		phaseName: str(phase.name),
+		interactiveReplyId: str(interactive.id),
+		interactiveReplyTitle: str(interactive.title),
+		interactiveReplyType: str(interactive.type),
+		interactiveReplySource: str(interactive.source),
 	};
 }
 
@@ -253,6 +267,8 @@ function contactAndCard(data: Raw) {
 		contactName: str(contact.name),
 		contactEmail: str(contact.email),
 		contactPhone: str(contact.phone),
+		contactWhatsappUserId: str(contact.whatsappUserId),
+		contactWhatsappUsername: str(contact.whatsappUsername),
 		cardId: str(card.documentId),
 		cardTitle: str(card.title),
 		boardId: str(board.documentId),
@@ -282,6 +298,8 @@ export interface MessageStatus {
 	contactName: string | null;
 	contactEmail: string | null;
 	contactPhone: string | null;
+	contactWhatsappUserId: string | null;
+	contactWhatsappUsername: string | null;
 	cardId: string | null;
 	cardTitle: string | null;
 	boardId: string | null;
@@ -335,6 +353,8 @@ export interface ConversationCreated {
 	contactName: string | null;
 	contactEmail: string | null;
 	contactPhone: string | null;
+	contactWhatsappUserId: string | null;
+	contactWhatsappUsername: string | null;
 	cardId: string | null;
 	cardTitle: string | null;
 	boardId: string | null;

@@ -404,4 +404,28 @@ describe('toWebhookItem', () => {
 			eventAt: '2026-11-16T10:00:00.000Z',
 		});
 	});
+
+	it('New Message: interactiveReply and the contact WhatsApp ID; plain message gets nulls', () => {
+		const base = {
+			message: { id: 'm1', content: 'Plano Pro', messageType: 'incoming', createdAt: '2026-12-09T12:00:00.000Z' },
+			conversation: { id: '10', status: 'open', inboxId: '2' },
+			contact: { documentId: 'ct2', name: 'Ana', email: null, phone: null, whatsappUserId: 'BR.13491208655302741918', whatsappUsername: null },
+			card: null,
+		};
+		const tapped = toWebhookItem('newMessage', envelope('message.received', {
+			...base,
+			interactiveReply: { id: 'plano_pro', title: 'Plano Pro', type: 'list_reply', source: null },
+		}))!;
+		expect(tapped).toMatchObject({
+			contactPhone: null,
+			contactWhatsappUserId: 'BR.13491208655302741918',
+			contactWhatsappUsername: null,
+			interactiveReplyId: 'plano_pro',
+			interactiveReplyTitle: 'Plano Pro',
+			interactiveReplyType: 'list_reply',
+			interactiveReplySource: null,
+		});
+		const plain = toWebhookItem('newMessage', envelope('message.received', { ...base, interactiveReply: null }))!;
+		expect(plain).toMatchObject({ interactiveReplyId: null, interactiveReplyTitle: null, interactiveReplyType: null });
+	});
 });
