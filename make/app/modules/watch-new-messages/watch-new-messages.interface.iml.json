@@ -32,6 +32,33 @@
         "type": "text"
     },
     {
+        "name": "interactiveReply",
+        "label": "Tapped button or list option",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "id",
+                "label": "Option ID",
+                "type": "text"
+            },
+            {
+                "name": "title",
+                "label": "Option title",
+                "type": "text"
+            },
+            {
+                "name": "type",
+                "label": "Type (button_reply, list_reply)",
+                "type": "text"
+            },
+            {
+                "name": "source",
+                "label": "Source (template)",
+                "type": "text"
+            }
+        ]
+    },
+    {
         "name": "messageType",
         "label": "Message type",
         "type": "text"
@@ -125,6 +152,16 @@
             {
                 "name": "phone",
                 "label": "Phone",
+                "type": "text"
+            },
+            {
+                "name": "whatsappUserId",
+                "label": "WhatsApp ID (BSUID)",
+                "type": "text"
+            },
+            {
+                "name": "whatsappUsername",
+                "label": "WhatsApp username",
                 "type": "text"
             }
         ]

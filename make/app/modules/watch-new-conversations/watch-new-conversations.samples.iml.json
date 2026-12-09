@@ -10,6 +10,8 @@
     "contactName": "Maria Silva",
     "contactEmail": "maria.silva@example.com",
     "contactPhone": "+5511999990000",
+    "contactWhatsappUserId": "BR.13491208655302741918",
+    "contactWhatsappUsername": null,
     "cardId": "cd3f8a1b6c9d2e7f4a0b5c",
     "cardTitle": "Maria Silva - Website",
     "boardId": "bd1a2b3c4d5e6f7a8b9c0d",
@@ -35,7 +37,9 @@
         "documentId": "ct7h2k9q4w1e8r5t3y6u0i",
         "name": "Maria Silva",
         "email": "maria.silva@example.com",
-        "phone": "+5511999990000"
+        "phone": "+5511999990000",
+        "whatsappUserId": "BR.13491208655302741918",
+        "whatsappUsername": null
     },
     "card": {
         "documentId": "cd3f8a1b6c9d2e7f4a0b5c",

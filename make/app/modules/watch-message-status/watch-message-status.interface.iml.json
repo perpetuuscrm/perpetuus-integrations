@@ -95,6 +95,16 @@
         "type": "text"
     },
     {
+        "name": "contactWhatsappUserId",
+        "label": "WhatsApp ID of the contact (BSUID)",
+        "type": "text"
+    },
+    {
+        "name": "contactWhatsappUsername",
+        "label": "WhatsApp username of the contact",
+        "type": "text"
+    },
+    {
         "name": "cardId",
         "label": "Card ID",
         "type": "text"
@@ -245,6 +255,16 @@
             {
                 "name": "phone",
                 "label": "Phone",
+                "type": "text"
+            },
+            {
+                "name": "whatsappUserId",
+                "label": "WhatsApp ID (BSUID)",
+                "type": "text"
+            },
+            {
+                "name": "whatsappUsername",
+                "label": "WhatsApp username",
                 "type": "text"
             }
         ]

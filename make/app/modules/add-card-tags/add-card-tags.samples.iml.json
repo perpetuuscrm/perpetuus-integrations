@@ -24,7 +24,9 @@
         "documentId": "ct7h2k9q4w1e8r5t3y6u0i",
         "name": "Maria Silva",
         "email": "maria.silva@example.com",
-        "phone": "+5511999990000"
+        "phone": "+5511999990000",
+        "whatsappUserId": "BR.13491208655302741918",
+        "whatsappUsername": null
     },
     "tagIds": [
         "tg5e4d3c2b1a0f9e8d7c6b"

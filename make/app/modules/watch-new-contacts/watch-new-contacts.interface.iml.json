@@ -20,6 +20,16 @@
         "type": "text"
     },
     {
+        "name": "whatsappUserId",
+        "label": "WhatsApp ID (BSUID)",
+        "type": "text"
+    },
+    {
+        "name": "whatsappUsername",
+        "label": "WhatsApp username",
+        "type": "text"
+    },
+    {
         "name": "contactType",
         "label": "Contact type",
         "type": "text"

@@ -6,6 +6,8 @@
                 "name": "Maria Silva",
                 "email": "maria.silva@example.com",
                 "phone": "+5511999990000",
+                "whatsappUserId": "BR.13491208655302741918",
+                "whatsappUsername": null,
                 "contactType": "person",
                 "cpf": null,
                 "cnpj": null,

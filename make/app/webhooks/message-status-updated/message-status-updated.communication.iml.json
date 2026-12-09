@@ -1,7 +1,7 @@
 {
     "condition": "{{body.type == 'message.status_updated'}}",
     "output": {
-        "{{...}}": "{{omit(body.data, 'id', 'status', 'direction', 'occurredAt', 'errorCode', 'errorTitle', 'errorRaw', 'errorCategory', 'errorFault', 'errorRetryable', 'errorCause', 'errorFix', 'errorKnown', 'conversationId', 'inboxId', 'contactId', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'phaseId', 'phaseName', 'eventId', 'eventAt', 'webhookEventId')}}",
+        "{{...}}": "{{omit(body.data, 'id', 'status', 'direction', 'occurredAt', 'errorCode', 'errorTitle', 'errorRaw', 'errorCategory', 'errorFault', 'errorRetryable', 'errorCause', 'errorFix', 'errorKnown', 'conversationId', 'inboxId', 'contactId', 'contactName', 'contactEmail', 'contactPhone', 'contactWhatsappUserId', 'contactWhatsappUsername', 'cardId', 'cardTitle', 'boardId', 'phaseId', 'phaseName', 'eventId', 'eventAt', 'webhookEventId')}}",
         "id": "{{body.data.message.id}}",
         "status": "{{body.data.message.status}}",
         "direction": "{{body.data.message.direction}}",
@@ -21,6 +21,8 @@
         "contactName": "{{body.data.contact.name}}",
         "contactEmail": "{{body.data.contact.email}}",
         "contactPhone": "{{body.data.contact.phone}}",
+        "contactWhatsappUserId": "{{body.data.contact.whatsappUserId}}",
+        "contactWhatsappUsername": "{{body.data.contact.whatsappUsername}}",
         "cardId": "{{body.data.card.documentId}}",
         "cardTitle": "{{body.data.card.title}}",
         "boardId": "{{body.data.card.board.documentId}}",

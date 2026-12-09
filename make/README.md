@@ -105,6 +105,10 @@ webhook in the trigger, Make calls the webhook **attach**: `POST /webhook-subscr
 (404 accepted). The webhook `condition` drops `ping` deliveries, other events and, for cards
 entering a phase, other phases; the `output` maps the API payload to the same fields as the
 polling module plus `webhookEventId` (and `previousPhaseId`/`previousPhaseName`).
+Since API 1.3.0 every contact also carries `whatsappUserId` (the WhatsApp ID) and
+`whatsappUsername`, and a WhatsApp contact can come without phone or email; the conversation
+triggers add `contactWhatsappUserId`/`contactWhatsappUsername`, and Watch New Messages passes the
+tapped button or list option in `interactiveReply` (empty for a plain message).
 
 Make does not expose the raw request body to custom apps, so the `X-Perpetuus-Signature` HMAC
 cannot be checked here; the webhook relies on Make's unique, unguessable URL. The polling modules

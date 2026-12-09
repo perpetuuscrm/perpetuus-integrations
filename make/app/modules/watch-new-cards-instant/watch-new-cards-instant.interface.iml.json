@@ -117,6 +117,16 @@
                 "name": "phone",
                 "label": "Phone",
                 "type": "text"
+            },
+            {
+                "name": "whatsappUserId",
+                "label": "WhatsApp ID (BSUID)",
+                "type": "text"
+            },
+            {
+                "name": "whatsappUsername",
+                "label": "WhatsApp username",
+                "type": "text"
             }
         ]
     },
