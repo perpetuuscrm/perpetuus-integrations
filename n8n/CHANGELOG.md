@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- **Two new instant events in Perpetuus Trigger v2** (both need the `chat:read` scope, board optional):
+  - **Message Status Updated** (`message.status_updated`): a WhatsApp message you sent was delivered, read or failed. On `failed` the output has the Meta error and its explanation in Portuguese (`errorCode`, `errorCategory`, `errorFault`, `errorRetryable`, `errorCause`, `errorFix`). `eventId` is `<message id>:<status>`.
+  - **New Conversation** (`conversation.created`): a conversation started, with the card the board created (`cardId` and the other card keys are empty when no card was created) and the ad tracking keys (`trackingSource`, `trackingCtwaClid`, …) when it came from an ad.
+- Requires the Perpetuus API with these events (API 1.3.0). Existing workflows are not affected.
+
 ## 0.2.1 (2026-11-24)
 
 Changes requested in the n8n verification review of 0.2.0:

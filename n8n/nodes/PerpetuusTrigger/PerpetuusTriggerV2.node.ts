@@ -80,6 +80,12 @@ export class PerpetuusTriggerV2 implements INodeType {
 						description: 'A card entered a phase (including the initial phase of a new card)',
 					},
 					{
+						name: 'Message Status Updated',
+						value: 'messageStatusUpdated',
+						description:
+							'A WhatsApp message you sent was delivered, read or failed, with the explained error (the API key needs the chat:read scope)',
+					},
+					{
 						name: 'New Card',
 						value: 'newCard',
 						description: 'A card was created in a board',
@@ -88,6 +94,12 @@ export class PerpetuusTriggerV2 implements INodeType {
 						name: 'New Contact',
 						value: 'newContact',
 						description: 'A contact was created',
+					},
+					{
+						name: 'New Conversation',
+						value: 'conversationCreated',
+						description:
+							'A conversation started, with the card the board created, if any (the API key needs the chat:read scope)',
 					},
 					{
 						name: 'New Message',
@@ -99,11 +111,11 @@ export class PerpetuusTriggerV2 implements INodeType {
 			},
 			boardLocator({ show: { event: ['newCard', 'cardEnteredPhase'] } }),
 			boardLocator(
-				{ show: { event: ['newMessage'] } },
+				{ show: { event: ['newMessage', 'messageStatusUpdated', 'conversationCreated'] } },
 				{
 					required: false,
 					description:
-						'Only messages of conversations linked to a card of this board. Empty receives every message.',
+						'Only events of conversations linked to a card of this board. Empty receives every event.',
 				},
 			),
 			{

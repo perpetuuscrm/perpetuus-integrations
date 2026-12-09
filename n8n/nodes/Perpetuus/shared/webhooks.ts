@@ -13,13 +13,21 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import { toCard, toContact, unwrapOne, type Card, type Contact } from './mappers';
 import { PerpetuusApiError, type ApiClient } from './transport';
 
-export type WebhookTriggerEvent = 'newCard' | 'cardEnteredPhase' | 'newContact' | 'newMessage';
+export type WebhookTriggerEvent =
+	| 'newCard'
+	| 'cardEnteredPhase'
+	| 'newContact'
+	| 'newMessage'
+	| 'messageStatusUpdated'
+	| 'conversationCreated';
 
 export type WebhookEventType =
 	| 'contact.created'
 	| 'card.created'
 	| 'card.phase_changed'
-	| 'message.received';
+	| 'message.received'
+	| 'message.status_updated'
+	| 'conversation.created';
 
 /** API events behind each trigger. A new card counts as entering its first phase. */
 export const WEBHOOK_EVENTS: Record<WebhookTriggerEvent, WebhookEventType[]> = {
@@ -27,6 +35,8 @@ export const WEBHOOK_EVENTS: Record<WebhookTriggerEvent, WebhookEventType[]> = {
 	cardEnteredPhase: ['card.created', 'card.phase_changed'],
 	newContact: ['contact.created'],
 	newMessage: ['message.received'],
+	messageStatusUpdated: ['message.status_updated'],
+	conversationCreated: ['conversation.created'],
 };
 
 export type WebhookOrigin = 'n8n' | 'make' | 'zapier' | 'api';
@@ -232,6 +242,136 @@ export function toMessage(data: Raw): Message {
 	};
 }
 
+/** Contact and Card fields shared by the conversation events (same keys as New Message). */
+function contactAndCard(data: Raw) {
+	const contact = isObject(data.contact) ? data.contact : {};
+	const card = isObject(data.card) ? data.card : {};
+	const board = isObject(card.board) ? card.board : {};
+	const phase = isObject(card.currentPhase) ? card.currentPhase : {};
+	return {
+		contactId: str(contact.documentId),
+		contactName: str(contact.name),
+		contactEmail: str(contact.email),
+		contactPhone: str(contact.phone),
+		cardId: str(card.documentId),
+		cardTitle: str(card.title),
+		boardId: str(board.documentId),
+		phaseId: str(phase.documentId),
+		phaseName: str(phase.name),
+	};
+}
+
+export interface MessageStatus {
+	[key: string]: unknown;
+	id: string | null;
+	status: string | null;
+	direction: string | null;
+	occurredAt: string | null;
+	errorCode: number | null;
+	errorTitle: string | null;
+	errorRaw: string | null;
+	errorCategory: string | null;
+	errorFault: string | null;
+	errorRetryable: boolean | null;
+	errorCause: string | null;
+	errorFix: string | null;
+	errorKnown: boolean | null;
+	conversationId: string | null;
+	inboxId: string | null;
+	contactId: string | null;
+	contactName: string | null;
+	contactEmail: string | null;
+	contactPhone: string | null;
+	cardId: string | null;
+	cardTitle: string | null;
+	boardId: string | null;
+	phaseId: string | null;
+	phaseName: string | null;
+}
+
+function bool(value: unknown): boolean | null {
+	return typeof value === 'boolean' ? value : null;
+}
+
+/**
+ * Flat output of Message Status Updated (`message.status_updated`). The `error*` keys are null
+ * unless the status is `failed`; `errorCause` / `errorFix` are the Perpetuus explanation (pt-BR).
+ */
+export function toMessageStatus(data: Raw): MessageStatus {
+	const message = isObject(data.message) ? data.message : {};
+	const error = isObject(message.error) ? message.error : {};
+	const explanation = isObject(error.explanation) ? error.explanation : {};
+	const conversation = isObject(data.conversation) ? data.conversation : {};
+	return {
+		id: str(message.id),
+		status: str(message.status),
+		direction: str(message.direction),
+		occurredAt: str(data.occurredAt),
+		errorCode: typeof error.code === 'number' ? error.code : null,
+		errorTitle: str(error.title),
+		errorRaw: str(error.raw),
+		errorCategory: str(explanation.category),
+		errorFault: str(explanation.fault),
+		errorRetryable: bool(explanation.retryable),
+		errorCause: str(explanation.cause),
+		errorFix: str(explanation.fix),
+		errorKnown: bool(explanation.known),
+		conversationId: str(conversation.id),
+		inboxId: str(conversation.inboxId),
+		...contactAndCard(data),
+	};
+}
+
+export interface ConversationCreated {
+	[key: string]: unknown;
+	id: string | null;
+	displayId: string | null;
+	status: string | null;
+	channel: string | null;
+	inboxId: string | null;
+	inboxName: string | null;
+	createdAt: string | null;
+	contactId: string | null;
+	contactName: string | null;
+	contactEmail: string | null;
+	contactPhone: string | null;
+	cardId: string | null;
+	cardTitle: string | null;
+	boardId: string | null;
+	phaseId: string | null;
+	phaseName: string | null;
+	trackingSource: string | null;
+	trackingSourceId: string | null;
+	trackingSourceType: string | null;
+	trackingSourceUrl: string | null;
+	trackingCtwaClid: string | null;
+}
+
+/**
+ * Flat output of New Conversation (`conversation.created`). The card keys are null when the
+ * board did not create a card; the tracking keys are null unless the conversation came from an ad.
+ */
+export function toConversation(data: Raw): ConversationCreated {
+	const conversation = isObject(data.conversation) ? data.conversation : {};
+	const inbox = isObject(conversation.inbox) ? conversation.inbox : {};
+	const tracking = isObject(data.tracking) ? data.tracking : {};
+	return {
+		id: str(conversation.id),
+		displayId: str(conversation.displayId),
+		status: str(conversation.status),
+		channel: str(conversation.channel),
+		inboxId: str(inbox.id),
+		inboxName: str(inbox.name),
+		createdAt: str(conversation.createdAt),
+		...contactAndCard(data),
+		trackingSource: str(tracking.source),
+		trackingSourceId: str(tracking.sourceId),
+		trackingSourceType: str(tracking.sourceType),
+		trackingSourceUrl: str(tracking.sourceUrl),
+		trackingCtwaClid: str(tracking.ctwaClid),
+	};
+}
+
 export interface WebhookItemOptions {
 	boardId?: string;
 	phaseId?: string;
@@ -261,6 +401,25 @@ export function toWebhookItem(
 		if (options.boardId && message.boardId !== options.boardId) return undefined;
 		const eventAt = message.sentAt ?? envelope.timestamp ?? '';
 		return { ...message, eventId: message.id ?? envelope.id, eventAt, ...extra };
+	}
+
+	if (event === 'messageStatusUpdated') {
+		const status = toMessageStatus(data);
+		if (options.boardId && status.boardId !== options.boardId) return undefined;
+		const eventAt = status.occurredAt ?? envelope.timestamp ?? '';
+		return {
+			...status,
+			eventId: `${status.id ?? envelope.id}:${status.status ?? ''}`,
+			eventAt,
+			...extra,
+		};
+	}
+
+	if (event === 'conversationCreated') {
+		const conversation = toConversation(data);
+		if (options.boardId && conversation.boardId !== options.boardId) return undefined;
+		const eventAt = conversation.createdAt ?? envelope.timestamp ?? '';
+		return { ...conversation, eventId: conversation.id ?? envelope.id, eventAt, ...extra };
 	}
 
 	const card: Card = toCard(data, options.boardId);

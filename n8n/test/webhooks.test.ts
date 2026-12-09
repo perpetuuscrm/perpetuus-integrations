@@ -10,6 +10,7 @@ import {
 	subscribe,
 	toWebhookItem,
 	unsubscribe,
+	WEBHOOK_EVENTS,
 	verifySignature,
 } from '../nodes/Perpetuus/shared/webhooks';
 import { mockClient } from './helpers';
@@ -48,6 +49,24 @@ const sign = (secret: string, ts: number, body: string) =>
 	`sha256=${createHmac('sha256', secret).update(`${ts}.${body}`).digest('hex')}`;
 
 describe('subscriptions', () => {
+	it('subscribes the new conversation triggers to their events, board optional', async () => {
+		const { client, calls } = mockClient(() => ({ data: { id: 'sub2', secret: 'whsec_x' } }));
+		await subscribe(client, {
+			url: 'https://n8n.example/webhook/y',
+			event: 'messageStatusUpdated',
+			boardId: 'board1',
+			origin: 'n8n',
+		});
+		await subscribe(client, {
+			url: 'https://n8n.example/webhook/z',
+			event: 'conversationCreated',
+			origin: 'n8n',
+		});
+		expect(calls[0].body).toMatchObject({ events: ['message.status_updated'], boardId: 'board1' });
+		expect(calls[1].body).toMatchObject({ events: ['conversation.created'] });
+		expect(calls[1].body).not.toHaveProperty('boardId');
+	});
+
 	it('subscribes with the trigger events, board and origin', async () => {
 		const { client, calls } = mockClient(() => ({
 			data: {
@@ -203,6 +222,150 @@ describe('toWebhookItem', () => {
 		expect(item).toEqual({ ...contactEvent(toContact(data))!.item, webhookEventId: 'evt_1' });
 		expect(item.contactType).toBe('person');
 		expect(toContact({ contact_type: 'company' }).contactType).toBe('company');
+	});
+
+	it('Message Status Updated: failed carries the explained error, flat', () => {
+		const data = {
+			message: {
+				id: '98770',
+				direction: 'outgoing',
+				status: 'failed',
+				error: {
+					code: 131047,
+					title: 'Re-engagement message',
+					raw: '131047: Re-engagement message',
+					explanation: {
+						locale: 'pt-BR',
+						known: true,
+						category: 'janela_24h',
+						fault: 'usuario',
+						retryable: false,
+						cause: 'A última mensagem do contato foi há mais de 24 horas.',
+						fix: 'Envie um template aprovado.',
+					},
+				},
+			},
+			conversation: { id: '1234', inboxId: '7' },
+			contact: { documentId: 'ct1', name: 'Ana', email: null, phone: '+55' },
+			card: {
+				documentId: 'card1',
+				title: 'ACME',
+				board: { documentId: 'board1', name: 'Sales' },
+				currentPhase: { documentId: 'ph2', name: 'Proposal' },
+			},
+			occurredAt: '2026-12-08T12:00:00.000Z',
+		};
+		const item = toWebhookItem('messageStatusUpdated', envelope('message.status_updated', data), {
+			boardId: 'board1',
+		})!;
+		expect(item).toMatchObject({
+			id: '98770',
+			status: 'failed',
+			direction: 'outgoing',
+			errorCode: 131047,
+			errorRaw: '131047: Re-engagement message',
+			errorCategory: 'janela_24h',
+			errorFault: 'usuario',
+			errorRetryable: false,
+			errorKnown: true,
+			errorFix: 'Envie um template aprovado.',
+			conversationId: '1234',
+			inboxId: '7',
+			contactId: 'ct1',
+			cardId: 'card1',
+			boardId: 'board1',
+			eventId: '98770:failed',
+			eventAt: '2026-12-08T12:00:00.000Z',
+			webhookEventId: 'evt_1',
+		});
+		expect(
+			toWebhookItem('messageStatusUpdated', envelope('message.status_updated', data), {
+				boardId: 'other',
+			}),
+		).toBeUndefined();
+		const delivered = toWebhookItem(
+			'messageStatusUpdated',
+			envelope('message.status_updated', {
+				...data,
+				message: { id: '98770', direction: 'outgoing', status: 'delivered', error: null },
+			}),
+		)!;
+		expect(delivered).toMatchObject({
+			status: 'delivered',
+			errorCode: null,
+			errorCause: null,
+			eventId: '98770:delivered',
+		});
+	});
+
+	it('New Conversation: with and without a card, tracking only for ads', () => {
+		const conversation = {
+			id: '1234',
+			displayId: '42',
+			status: 'open',
+			channel: 'whatsapp',
+			inbox: { id: '7', name: 'WhatsApp Vendas' },
+			createdAt: '2026-12-08T11:00:00.000Z',
+		};
+		const withCard = toWebhookItem(
+			'conversationCreated',
+			envelope('conversation.created', {
+				conversation,
+				contact: { documentId: 'ct1', name: 'Ana', email: null, phone: '+55' },
+				card: {
+					documentId: 'card1',
+					title: 'ACME',
+					board: { documentId: 'board1', name: 'Sales' },
+					currentPhase: { documentId: 'ph2', name: 'Proposal' },
+				},
+				tracking: {
+					source: 'ad',
+					sourceId: '1202',
+					sourceType: 'ad',
+					sourceUrl: 'https://fb.me/x',
+					ctwaClid: 'ARA1',
+				},
+			}),
+			{ boardId: 'board1' },
+		)!;
+		expect(withCard).toMatchObject({
+			id: '1234',
+			displayId: '42',
+			channel: 'whatsapp',
+			inboxId: '7',
+			inboxName: 'WhatsApp Vendas',
+			cardId: 'card1',
+			boardId: 'board1',
+			trackingSource: 'ad',
+			trackingCtwaClid: 'ARA1',
+			eventId: '1234',
+			eventAt: '2026-12-08T11:00:00.000Z',
+		});
+
+		const noCard = envelope('conversation.created', {
+			conversation,
+			contact: null,
+			card: null,
+			tracking: null,
+		});
+		const item = toWebhookItem('conversationCreated', noCard)!;
+		expect(item).toMatchObject({
+			cardId: null,
+			boardId: null,
+			contactId: null,
+			trackingSource: null,
+			trackingCtwaClid: null,
+		});
+		// A board filter does not pass a conversation without a card.
+		expect(toWebhookItem('conversationCreated', noCard, { boardId: 'board1' })).toBeUndefined();
+	});
+
+	it('the new triggers listen to their own API events only', () => {
+		expect(WEBHOOK_EVENTS.messageStatusUpdated).toEqual(['message.status_updated']);
+		expect(WEBHOOK_EVENTS.conversationCreated).toEqual(['conversation.created']);
+		expect(
+			toWebhookItem('conversationCreated', envelope('message.received', { conversation: {} })),
+		).toBeUndefined();
 	});
 
 	it('New Message: flat message with conversation, contact and card', () => {

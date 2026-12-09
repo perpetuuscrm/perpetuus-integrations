@@ -89,8 +89,9 @@ Notes:
 New **Perpetuus Trigger** nodes (v2) are instant: activating the workflow creates a Perpetuus
 webhook subscription for the node's production URL (`POST /webhook-subscriptions`, `origin: n8n`),
 and deactivating it deletes the subscription. Events: **New Card** (board), **Card Entered Phase**
-(board, phase optional), **New Contact** and **New Message** (board optional; the API key needs the
-`chat:read` scope).
+(board, phase optional), **New Contact**, **New Message**, **Message Status Updated** and **New
+Conversation** (board optional on the last three; the API key needs the `chat:read` scope for
+them).
 
 - Your n8n must be reachable by Perpetuus over **public HTTPS** (n8n Cloud, or self-hosted with
   `WEBHOOK_URL` set). Otherwise use the Polling Trigger below.
