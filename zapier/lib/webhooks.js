@@ -133,6 +133,7 @@ function toMessage(data) {
   const card = isObject(data.card) ? data.card : {};
   const board = isObject(card.board) ? card.board : {};
   const phase = isObject(card.currentPhase) ? card.currentPhase : {};
+  const interactive = isObject(data.interactiveReply) ? data.interactiveReply : {};
   return {
     id: str(message.id),
     content: typeof message.content === 'string' ? message.content : '',
@@ -151,11 +152,17 @@ function toMessage(data) {
     contactName: str(contact.name),
     contactEmail: str(contact.email),
     contactPhone: str(contact.phone),
+    contactWhatsappUserId: str(contact.whatsappUserId),
+    contactWhatsappUsername: str(contact.whatsappUsername),
     cardId: str(card.documentId),
     cardTitle: str(card.title),
     boardId: str(board.documentId),
     phaseId: str(phase.documentId),
     phaseName: str(phase.name),
+    interactiveReplyId: str(interactive.id),
+    interactiveReplyTitle: str(interactive.title),
+    interactiveReplyType: str(interactive.type),
+    interactiveReplySource: str(interactive.source),
   };
 }
 
@@ -170,6 +177,8 @@ function contactAndCard(data) {
     contactName: str(contact.name),
     contactEmail: str(contact.email),
     contactPhone: str(contact.phone),
+    contactWhatsappUserId: str(contact.whatsappUserId),
+    contactWhatsappUsername: str(contact.whatsappUsername),
     cardId: str(card.documentId),
     cardTitle: str(card.title),
     boardId: str(board.documentId),
