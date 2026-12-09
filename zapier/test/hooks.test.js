@@ -40,7 +40,7 @@ const signedRaw = (body, secret = 'whsec_x', ts = Math.floor(Date.now() / 1000))
 
 describe('instant triggers: definitions', () => {
   it('adds hook triggers with new keys and hides the polling ones (existing Zaps keep them)', () => {
-    for (const key of ['newCardInstant', 'cardEnteredPhaseInstant', 'newContactInstant', 'newMessage']) {
+    for (const key of ['newCardInstant', 'cardEnteredPhaseInstant', 'newContactInstant', 'newMessage', 'messageStatusUpdated', 'conversationCreated']) {
       expect(op(key).type).toBe('hook');
       expect(App.triggers[key].display.hidden).toBeUndefined();
     }
@@ -139,6 +139,112 @@ describe('performList', () => {
     const [result] = await run('newMessage', 'performList', {});
     expect(result).toMatchObject({ id: '98765', messageId: '98765', content: 'Olá', conversationId: '1234' });
     scope.done();
+  });
+});
+
+describe('conversation triggers (message status, new conversation)', () => {
+  const statusData = (message) => ({
+    message,
+    conversation: { id: '1234', inboxId: '7' },
+    contact: { documentId: 'ct1', name: 'Maria', email: null, phone: '+55' },
+    card: { documentId: 'card1', title: 'Maria', board: { documentId: 'b1', name: 'Sales' }, currentPhase: { documentId: 'ph1', name: 'Lead' } },
+    occurredAt: '2026-12-08T12:00:00.000Z',
+  });
+  const failed = {
+    id: '98770',
+    direction: 'outgoing',
+    status: 'failed',
+    error: {
+      code: 131047,
+      title: 'Re-engagement message',
+      raw: '131047: Re-engagement message',
+      explanation: { locale: 'pt-BR', known: true, category: 'janela_24h', fault: 'usuario', retryable: false, cause: 'Janela de 24h.', fix: 'Envie um template.' },
+    },
+  };
+
+  it('subscribes to their own events, board optional', async () => {
+    const bodies = [];
+    const scope = api()
+      .post('/api/webhook-subscriptions', (b) => { bodies.push(b); return true; })
+      .times(2)
+      .reply(200, { data: { id: 'sub9', secret: 'whsec_9' } });
+    await run('messageStatusUpdated', 'performSubscribe', { boardId: 'b1' }, { targetUrl: 'https://hooks.zapier.com/x' });
+    await run('conversationCreated', 'performSubscribe', {}, { targetUrl: 'https://hooks.zapier.com/y' });
+    expect(bodies[0]).toMatchObject({ events: ['message.status_updated'], boardId: 'b1', origin: 'zapier' });
+    expect(bodies[1]).toMatchObject({ events: ['conversation.created'], origin: 'zapier' });
+    expect(bodies[1]).not.toHaveProperty('boardId');
+    scope.done();
+  });
+
+  it('Message Status Updated: failed carries the explained error; id is message:status', async () => {
+    const body = delivery('message.status_updated', statusData(failed));
+    const [result] = await run('messageStatusUpdated', 'perform', { boardId: 'b1' }, { cleanedRequest: body });
+    expect(result).toMatchObject({
+      id: '98770:failed',
+      eventId: '98770:failed',
+      messageId: '98770',
+      status: 'failed',
+      errorCode: 131047,
+      errorCategory: 'janela_24h',
+      errorFault: 'usuario',
+      errorRetryable: false,
+      errorKnown: true,
+      errorCause: 'Janela de 24h.',
+      errorFix: 'Envie um template.',
+      conversationId: '1234',
+      cardId: 'card1',
+      boardId: 'b1',
+      eventAt: '2026-12-08T12:00:00.000Z',
+      webhookEventId: 'evt_1',
+    });
+    expect(await run('messageStatusUpdated', 'perform', { boardId: 'other' }, { cleanedRequest: body })).toEqual([]);
+    const [delivered] = await run(
+      'messageStatusUpdated',
+      'perform',
+      {},
+      { cleanedRequest: delivery('message.status_updated', statusData({ id: '98770', direction: 'outgoing', status: 'delivered', error: null })) },
+    );
+    expect(delivered).toMatchObject({ id: '98770:delivered', status: 'delivered', errorCode: null, errorCause: null });
+  });
+
+  it('New Conversation: with a card, without a card, and the board filter', async () => {
+    const conversation = { id: '1234', displayId: '42', status: 'open', channel: 'whatsapp', inbox: { id: '7', name: 'Vendas' }, createdAt: '2026-12-08T11:00:00.000Z' };
+    const withCard = delivery('conversation.created', {
+      conversation,
+      contact: { documentId: 'ct1', name: 'Maria', email: null, phone: '+55' },
+      card: { documentId: 'card1', title: 'Maria', board: { documentId: 'b1', name: 'Sales' }, currentPhase: { documentId: 'ph1', name: 'Lead' } },
+      tracking: { source: 'ad', sourceId: '1202', sourceType: 'ad', sourceUrl: 'https://fb.me/x', ctwaClid: 'ARA1' },
+    });
+    const [result] = await run('conversationCreated', 'perform', { boardId: 'b1' }, { cleanedRequest: withCard });
+    expect(result).toMatchObject({
+      id: '1234',
+      conversationId: '1234',
+      displayId: '42',
+      channel: 'whatsapp',
+      inboxName: 'Vendas',
+      cardId: 'card1',
+      boardId: 'b1',
+      trackingCtwaClid: 'ARA1',
+      eventAt: '2026-12-08T11:00:00.000Z',
+    });
+    const noCard = delivery('conversation.created', { conversation, contact: null, card: null, tracking: null });
+    const [bare] = await run('conversationCreated', 'perform', {}, { cleanedRequest: noCard });
+    expect(bare).toMatchObject({ id: '1234', cardId: null, boardId: null, trackingSource: null });
+    expect(await run('conversationCreated', 'perform', { boardId: 'b1' }, { cleanedRequest: noCard })).toEqual([]);
+  });
+
+  it('performList uses the samples endpoint and the sample matches the output fields', async () => {
+    const scope = api()
+      .get('/api/webhook-subscriptions/samples')
+      .query({ event: 'message.status_updated' })
+      .reply(200, { data: [statusData(failed)] });
+    const [result] = await run('messageStatusUpdated', 'performList', {});
+    expect(result).toMatchObject({ id: '98770:failed', messageId: '98770', errorCategory: 'janela_24h' });
+    scope.done();
+    for (const key of ['messageStatusUpdated', 'conversationCreated']) {
+      const fields = op(key).outputFields.map((f) => f.key);
+      for (const sampleKey of Object.keys(op(key).sample)) expect(fields).toContain(sampleKey);
+    }
   });
 });
 

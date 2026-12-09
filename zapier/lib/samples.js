@@ -119,6 +119,65 @@ const newMessageEvent = {
   webhookEventId: 'evt_8f14e45f-ceea-4e7a-9c5b-2a1d3c4b5a69',
 };
 
+const messageStatusEvent = {
+  id: '98770:failed',
+  messageId: '98770',
+  status: 'failed',
+  direction: 'outgoing',
+  occurredAt: '2026-11-19T19:05:00.000Z',
+  errorCode: 131047,
+  errorTitle: 'Re-engagement message',
+  errorRaw: '131047: Re-engagement message',
+  errorCategory: 'janela_24h',
+  errorFault: 'usuario',
+  errorRetryable: false,
+  errorCause: 'A última mensagem do contato foi há mais de 24 horas, e fora dessa janela o WhatsApp só aceita template aprovado.',
+  errorFix: 'Envie um template aprovado para reabrir a conversa. Mensagem de texto livre só depois que o contato responder.',
+  errorKnown: true,
+  conversationId: '1234',
+  inboxId: '7',
+  contactId: contact.id,
+  contactName: contact.name,
+  contactEmail: contact.email,
+  contactPhone: contact.phone,
+  cardId: card.id,
+  cardTitle: card.title,
+  boardId: card.boardId,
+  phaseId: card.phaseId,
+  phaseName: card.phaseName,
+  eventId: '98770:failed',
+  eventAt: '2026-11-19T19:05:00.000Z',
+  webhookEventId: 'evt_8c3d1f2a-6b4e-4a7d-9e10-2f5c7b9a1d34',
+};
+
+const conversationCreatedEvent = {
+  id: '1234',
+  conversationId: '1234',
+  displayId: '42',
+  status: 'open',
+  channel: 'whatsapp',
+  inboxId: '7',
+  inboxName: 'WhatsApp Vendas',
+  createdAt: '2026-11-19T19:04:00.000Z',
+  contactId: contact.id,
+  contactName: contact.name,
+  contactEmail: contact.email,
+  contactPhone: contact.phone,
+  cardId: card.id,
+  cardTitle: card.title,
+  boardId: card.boardId,
+  phaseId: card.phaseId,
+  phaseName: card.phaseName,
+  trackingSource: 'ad',
+  trackingSourceId: '120210000000000000',
+  trackingSourceType: 'ad',
+  trackingSourceUrl: 'https://fb.me/exemplo',
+  trackingCtwaClid: 'ARAkExemploDeCtwaClid',
+  eventId: '1234',
+  eventAt: '2026-11-19T19:04:00.000Z',
+  webhookEventId: 'evt_4a9e2b7c-1d3f-4e5a-8b6c-0d2e4f6a8b10',
+};
+
 const contactOutputFields = [
   { key: 'id', label: 'Contact ID', type: 'string' },
   { key: 'name', label: 'Name' },
@@ -210,6 +269,43 @@ const messageOutputFields = [
   { key: 'phaseName', label: 'Phase Name' },
 ];
 
+const messageStatusOutputFields = [
+  { key: 'status', label: 'Status (delivered, read, failed)' },
+  { key: 'direction', label: 'Direction' },
+  { key: 'occurredAt', label: 'Occurred At', type: 'datetime' },
+  { key: 'errorCode', label: 'Error Code (Meta)', type: 'integer' },
+  { key: 'errorTitle', label: 'Error Title (Meta)' },
+  { key: 'errorRaw', label: 'Error Text (Meta)' },
+  { key: 'errorCategory', label: 'Error Category' },
+  { key: 'errorFault', label: 'Error Fault (who can fix it)' },
+  { key: 'errorRetryable', label: 'Error Retryable', type: 'boolean' },
+  { key: 'errorCause', label: 'Error Cause (Portuguese)' },
+  { key: 'errorFix', label: 'Error Fix (Portuguese)' },
+  { key: 'errorKnown', label: 'Error Known by Perpetuus', type: 'boolean' },
+  { key: 'conversationId', label: 'Conversation ID' },
+  { key: 'inboxId', label: 'Inbox ID' },
+  ...messageOutputFields.filter((field) =>
+    ['contactId', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'phaseId', 'phaseName'].includes(field.key),
+  ),
+];
+
+const conversationCreatedOutputFields = [
+  { key: 'displayId', label: 'Conversation Number' },
+  { key: 'status', label: 'Status' },
+  { key: 'channel', label: 'Channel' },
+  { key: 'inboxId', label: 'Inbox ID' },
+  { key: 'inboxName', label: 'Inbox Name' },
+  { key: 'createdAt', label: 'Created At', type: 'datetime' },
+  ...messageOutputFields.filter((field) =>
+    ['contactId', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'phaseId', 'phaseName'].includes(field.key),
+  ),
+  { key: 'trackingSource', label: 'Tracking Source' },
+  { key: 'trackingSourceId', label: 'Tracking Source ID (Ad)' },
+  { key: 'trackingSourceType', label: 'Tracking Source Type' },
+  { key: 'trackingSourceUrl', label: 'Tracking Source URL' },
+  { key: 'trackingCtwaClid', label: 'Click-to-WhatsApp Click ID' },
+];
+
 /** Extra field of the instant triggers: the id of the webhook delivery envelope (`evt_…`). */
 const webhookEventIdField = { key: 'webhookEventId', label: 'Webhook Event ID', type: 'string' };
 
@@ -227,6 +323,8 @@ module.exports = {
   cardOutputFields,
   taskOutputFields,
   newMessageEvent,
+  messageStatusEvent,
+  conversationCreatedEvent,
   messageOutputFields,
   webhookEventIdField,
   cardEventOutputFields: [
@@ -243,6 +341,16 @@ module.exports = {
   messageEventOutputFields: [
     ...eventOutputFields('messageId', 'Message ID'),
     ...messageOutputFields,
+    webhookEventIdField,
+  ],
+  messageStatusEventOutputFields: [
+    ...eventOutputFields('messageId', 'Message ID'),
+    ...messageStatusOutputFields,
+    webhookEventIdField,
+  ],
+  conversationCreatedEventOutputFields: [
+    ...eventOutputFields('conversationId', 'Conversation ID'),
+    ...conversationCreatedOutputFields,
     webhookEventIdField,
   ],
   contactEventOutputFields: [

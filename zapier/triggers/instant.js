@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Instant (REST Hook) versions of the card, phase and contact triggers, plus New Message.
+ * Instant (REST Hook) versions of the card, phase and contact triggers, plus New Message,
+ * Message Status Updated and New Conversation.
  *
  * New keys, because Zapier treats a polling → hook change of an existing trigger as breaking:
  * Zaps built on the polling keys (`newCard`, `cardEnteredPhase`, `newContact`) keep working
@@ -161,4 +162,46 @@ const newMessage = hookTrigger({
   outputFields: samples.messageEventOutputFields,
 });
 
-module.exports = { newCardInstant, cardEnteredPhaseInstant, newContactInstant, newMessage, hookTrigger };
+const messageStatusUpdated = hookTrigger({
+  key: 'messageStatusUpdated',
+  event: 'messageStatusUpdated',
+  noun: 'Message Status',
+  label: 'Message Status Updated',
+  description:
+    'Triggers when a WhatsApp message you sent is delivered, read or fails (failed comes with the explained error). The API key needs the chat:read scope.',
+  inputFields: [
+    boardField({
+      required: false,
+      helpText: 'Only events of conversations linked to a card of this board. Leave empty for every event.',
+    }),
+  ],
+  sample: samples.messageStatusEvent,
+  outputFields: samples.messageStatusEventOutputFields,
+});
+
+const conversationCreated = hookTrigger({
+  key: 'conversationCreated',
+  event: 'conversationCreated',
+  noun: 'Conversation',
+  label: 'New Conversation',
+  description:
+    'Triggers when a conversation starts, with the card the board created (empty when none). The API key needs the chat:read scope.',
+  inputFields: [
+    boardField({
+      required: false,
+      helpText: 'Only conversations whose card is in this board. Leave empty for every conversation.',
+    }),
+  ],
+  sample: samples.conversationCreatedEvent,
+  outputFields: samples.conversationCreatedEventOutputFields,
+});
+
+module.exports = {
+  newCardInstant,
+  cardEnteredPhaseInstant,
+  newContactInstant,
+  newMessage,
+  messageStatusUpdated,
+  conversationCreated,
+  hookTrigger,
+};

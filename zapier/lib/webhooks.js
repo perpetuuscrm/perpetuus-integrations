@@ -25,6 +25,8 @@ const WEBHOOK_EVENTS = {
   cardEnteredPhase: ['card.created', 'card.phase_changed'],
   newContact: ['contact.created'],
   newMessage: ['message.received'],
+  messageStatusUpdated: ['message.status_updated'],
+  conversationCreated: ['conversation.created'],
 };
 
 /** Deliveries older than this (by X-Perpetuus-Timestamp) are rejected as replays. */
@@ -157,6 +159,81 @@ function toMessage(data) {
   };
 }
 
+/** Contact and Card keys shared by the conversation events (same keys as New Message). */
+function contactAndCard(data) {
+  const contact = isObject(data.contact) ? data.contact : {};
+  const card = isObject(data.card) ? data.card : {};
+  const board = isObject(card.board) ? card.board : {};
+  const phase = isObject(card.currentPhase) ? card.currentPhase : {};
+  return {
+    contactId: str(contact.documentId),
+    contactName: str(contact.name),
+    contactEmail: str(contact.email),
+    contactPhone: str(contact.phone),
+    cardId: str(card.documentId),
+    cardTitle: str(card.title),
+    boardId: str(board.documentId),
+    phaseId: str(phase.documentId),
+    phaseName: str(phase.name),
+  };
+}
+
+const bool = (value) => (typeof value === 'boolean' ? value : null);
+
+/**
+ * Flat output of Message Status Updated (`message.status_updated`). The `error*` keys are null
+ * unless the status is `failed`; `errorCause` / `errorFix` are the Perpetuus explanation (pt-BR).
+ */
+function toMessageStatus(data) {
+  const message = isObject(data.message) ? data.message : {};
+  const error = isObject(message.error) ? message.error : {};
+  const explanation = isObject(error.explanation) ? error.explanation : {};
+  const conversation = isObject(data.conversation) ? data.conversation : {};
+  return {
+    id: str(message.id),
+    status: str(message.status),
+    direction: str(message.direction),
+    occurredAt: str(data.occurredAt),
+    errorCode: typeof error.code === 'number' ? error.code : null,
+    errorTitle: str(error.title),
+    errorRaw: str(error.raw),
+    errorCategory: str(explanation.category),
+    errorFault: str(explanation.fault),
+    errorRetryable: bool(explanation.retryable),
+    errorCause: str(explanation.cause),
+    errorFix: str(explanation.fix),
+    errorKnown: bool(explanation.known),
+    conversationId: str(conversation.id),
+    inboxId: str(conversation.inboxId),
+    ...contactAndCard(data),
+  };
+}
+
+/**
+ * Flat output of New Conversation (`conversation.created`). The card keys are null when the
+ * board did not create a card; the tracking keys are null unless the conversation came from an ad.
+ */
+function toConversation(data) {
+  const conversation = isObject(data.conversation) ? data.conversation : {};
+  const inbox = isObject(conversation.inbox) ? conversation.inbox : {};
+  const tracking = isObject(data.tracking) ? data.tracking : {};
+  return {
+    id: str(conversation.id),
+    displayId: str(conversation.displayId),
+    status: str(conversation.status),
+    channel: str(conversation.channel),
+    inboxId: str(inbox.id),
+    inboxName: str(inbox.name),
+    createdAt: str(conversation.createdAt),
+    ...contactAndCard(data),
+    trackingSource: str(tracking.source),
+    trackingSourceId: str(tracking.sourceId),
+    trackingSourceType: str(tracking.sourceType),
+    trackingSourceUrl: str(tracking.sourceUrl),
+    trackingCtwaClid: str(tracking.ctwaClid),
+  };
+}
+
 /** Zapier result: same shape as lib/polling.js `toResult`, plus webhookEventId. */
 function toResult(entity, entityKey, eventId, eventAt, envelope, extra = {}) {
   return {
@@ -190,6 +267,20 @@ function toWebhookResult(event, envelope, { boardId, phaseId } = {}) {
     if (board && message.boardId !== board) return undefined;
     const eventId = message.id ?? envelope.id;
     return toResult(message, 'messageId', eventId, message.sentAt ?? envelope.timestamp, envelope);
+  }
+
+  if (event === 'messageStatusUpdated') {
+    const status = toMessageStatus(data);
+    if (board && status.boardId !== board) return undefined;
+    const eventId = `${status.id ?? envelope.id}:${status.status ?? ''}`;
+    return toResult(status, 'messageId', eventId, status.occurredAt ?? envelope.timestamp, envelope);
+  }
+
+  if (event === 'conversationCreated') {
+    const conversation = toConversation(data);
+    if (board && conversation.boardId !== board) return undefined;
+    const eventId = conversation.id ?? envelope.id;
+    return toResult(conversation, 'conversationId', eventId, conversation.createdAt ?? envelope.timestamp, envelope);
   }
 
   const card = toCard(data, board ?? undefined);
@@ -231,6 +322,8 @@ module.exports = {
   verifySignature,
   parseEnvelope,
   toMessage,
+  toMessageStatus,
+  toConversation,
   toWebhookResult,
   fetchSamples,
 };

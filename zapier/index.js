@@ -38,6 +38,8 @@ module.exports = {
     instant.cardEnteredPhaseInstant,
     instant.newContactInstant,
     instant.newMessage,
+    instant.messageStatusUpdated,
+    instant.conversationCreated,
     newCard,
     cardEnteredPhase,
     newContact,

@@ -24,6 +24,8 @@ The operations, field keys and outputs follow the shared
 | Trigger (instant) | `cardEnteredPhaseInstant` | Card Entered Phase | REST Hook on `card.created` + `card.phase_changed` | `crm:read` |
 | Trigger (instant) | `newContactInstant` | New Contact | REST Hook on `contact.created` | `crm:read` |
 | Trigger (instant) | `newMessage` | New Message | REST Hook on `message.received` | `chat:read` |
+| Trigger (instant) | `messageStatusUpdated` | Message Status Updated | REST Hook on `message.status_updated` | `chat:read` |
+| Trigger (instant) | `conversationCreated` | New Conversation | REST Hook on `conversation.created` | `chat:read` |
 | Trigger (polling, hidden) | `newCard` | New Card (Polling) | `GET /boards/{boardId}/cards` | `crm:read` |
 | Trigger (polling, hidden) | `cardEnteredPhase` | Card Entered Phase (Polling) | `GET /boards/{boardId}/cards` | `crm:read` |
 | Trigger (polling, hidden) | `newContact` | New Contact (Polling) | `GET /contacts` | `crm:read` |
@@ -63,7 +65,8 @@ canonical messages.
 
 ## Instant triggers (REST Hooks)
 
-Since 1.1.0 New Card, Card Entered Phase, New Contact and New Message are REST Hooks:
+Since 1.1.0 New Card, Card Entered Phase, New Contact and New Message are REST Hooks (1.2.0 adds
+Message Status Updated and New Conversation):
 
 - **Subscribe** (Zap turned on): `POST /webhook-subscriptions` with `{ url: targetUrl, events,
   boardId, origin: "zapier", description }`. The subscription `id` and `secret` stay in
@@ -75,8 +78,8 @@ Since 1.1.0 New Card, Card Entered Phase, New Contact and New Message are REST H
   Card Entered Phase, `previousPhaseId`/`previousPhaseName`.
 - **Unsubscribe** (Zap turned off): `DELETE /webhook-subscriptions/{id}` (404 is fine).
 - **performList** (Zap editor test): up to 3 real recent records from the polling routes, or
-  `GET /webhook-subscriptions/samples?event=…` when the account has none. New Message always
-  uses the samples.
+  `GET /webhook-subscriptions/samples?event=…` when the account has none. New Message, Message
+  Status Updated and New Conversation always use the samples.
 
 The polling triggers keep their keys (`newCard`, `cardEnteredPhase`, `newContact`) so existing
 Zaps keep running; they are hidden from new Zaps and labelled "(Polling)". Task Completed stays
