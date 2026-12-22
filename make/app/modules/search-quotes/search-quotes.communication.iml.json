@@ -1,0 +1,37 @@
+{
+    "url": "/quotes",
+    "method": "GET",
+    "qs": {
+        "filters[card]": "{{ifempty(parameters.cardId, undefined)}}",
+        "filters[contact]": "{{ifempty(parameters.contactId, undefined)}}",
+        "filters[quoteStatus]": "{{ifempty(parameters.status, undefined)}}",
+        "sort": "createdAt:desc",
+        "limit": 100
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{ifempty(body.data, body)}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'status', 'subtotal', 'discountValue', 'discountTotal', 'total', 'validUntil', 'cardId', 'cardTitle', 'contactId', 'contactName', 'createdAt', 'updatedAt')}}",
+            "id": "{{item.documentId}}",
+            "status": "{{item.quoteStatus}}",
+            "subtotal": "{{if(ifempty(item.subtotal, '') == '', null, item.subtotal * 1)}}",
+            "discountValue": "{{if(ifempty(item.discountValue, '') == '', null, item.discountValue * 1)}}",
+            "discountTotal": "{{if(ifempty(item.discountTotal, '') == '', null, item.discountTotal * 1)}}",
+            "total": "{{if(ifempty(item.total, '') == '', null, item.total * 1)}}",
+            "validUntil": "{{if(item.validUntil, parseDate(item.validUntil, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.validUntil)}}",
+            "cardId": "{{item.card.documentId}}",
+            "cardTitle": "{{item.card.title}}",
+            "contactId": "{{item.contact.documentId}}",
+            "contactName": "{{item.contact.name}}",
+            "createdAt": "{{if(item.createdAt, parseDate(item.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.createdAt)}}",
+            "updatedAt": "{{if(item.updatedAt, parseDate(item.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.updatedAt)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "offset": "{{(pagination.page - 1) * 100}}"
+        },
+        "condition": "{{length(ifempty(body.data, body)) == 100}}"
+    }
+}

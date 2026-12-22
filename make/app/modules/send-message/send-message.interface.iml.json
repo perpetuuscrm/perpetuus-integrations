@@ -1,0 +1,32 @@
+[
+    {
+        "name": "conversationId",
+        "label": "Conversation ID",
+        "type": "text"
+    },
+    {
+        "name": "messageId",
+        "label": "Message ID",
+        "type": "text"
+    },
+    {
+        "name": "content",
+        "label": "Content",
+        "type": "text"
+    },
+    {
+        "name": "status",
+        "label": "Status",
+        "type": "text"
+    },
+    {
+        "name": "conversationStarted",
+        "label": "Conversation started",
+        "type": "boolean"
+    },
+    {
+        "name": "cardId",
+        "label": "Card ID",
+        "type": "text"
+    }
+]

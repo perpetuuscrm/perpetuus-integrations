@@ -1,0 +1,55 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": "rpc://listBoards",
+        "help": "Only tasks of this board. Leave it empty to watch every board."
+    },
+    {
+        "name": "changedField",
+        "type": "select",
+        "label": "Changed field",
+        "required": false,
+        "options": [
+            {
+                "label": "Name",
+                "value": "name"
+            },
+            {
+                "label": "Description",
+                "value": "description"
+            },
+            {
+                "label": "Due date",
+                "value": "dueDate"
+            },
+            {
+                "label": "Type",
+                "value": "type"
+            },
+            {
+                "label": "Priority",
+                "value": "priority"
+            },
+            {
+                "label": "Status",
+                "value": "taskStatus"
+            },
+            {
+                "label": "Recurrence",
+                "value": "recurrence"
+            },
+            {
+                "label": "Card",
+                "value": "card"
+            },
+            {
+                "label": "Assignees",
+                "value": "assignees"
+            }
+        ],
+        "help": "Only updates that changed this field. Leave it empty to receive every update."
+    }
+]

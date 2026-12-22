@@ -1,0 +1,56 @@
+[
+    {
+        "url": "/contacts/{{parameters.contactId}}",
+        "method": "PUT",
+        "body": {
+            "data": {
+                "name": "{{ifempty(parameters.name, undefined)}}",
+                "email": "{{ifempty(parameters.email, undefined)}}",
+                "phone": "{{ifempty(parameters.phone, undefined)}}",
+                "contact_type": "{{switch(parameters.contactType, 'person', 'pessoa', 'company', 'empresa', undefined)}}",
+                "cpf": "{{ifempty(parameters.cpf, undefined)}}",
+                "cnpj": "{{ifempty(parameters.cnpj, undefined)}}",
+                "address": "{{ifempty(parameters.address, undefined)}}",
+                "city": "{{ifempty(parameters.city, undefined)}}",
+                "state": "{{ifempty(parameters.state, undefined)}}",
+                "country": "{{ifempty(parameters.country, undefined)}}",
+                "postal_code": "{{ifempty(parameters.postalCode, undefined)}}",
+                "owner": "{{ifempty(parameters.ownerId, undefined)}}",
+                "customFields": "{{if(length(ifempty(parameters.customFields, emptyarray)) > 0, toCollection(parameters.customFields, 'key', 'value'), undefined)}}"
+            }
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            }
+        }
+    },
+    {
+        "url": "/contacts/{{parameters.contactId}}",
+        "method": "GET",
+        "response": {
+            "output": {
+                "{{...}}": "{{omit(body, 'id', 'contactType', 'createdAt', 'updatedAt')}}",
+                "id": "{{body.documentId}}",
+                "contactType": "{{switch(body.contact_type, 'pessoa', 'person', 'empresa', 'company', 'person', 'person', 'company', 'company')}}",
+                "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}",
+                "updatedAt": "{{if(body.updatedAt, parseDate(body.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.updatedAt)}}"
+            }
+        }
+    }
+]

@@ -1,0 +1,28 @@
+{
+    "url": "/boards/{{parameters.boardId}}/cards/{{parameters.cardId}}",
+    "method": "DELETE",
+    "response": {
+        "error": {
+            "500": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "502": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "503": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "504": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            }
+        },
+        "output": {
+            "id": "{{parameters.cardId}}",
+            "deleted": "{{true}}"
+        }
+    }
+}

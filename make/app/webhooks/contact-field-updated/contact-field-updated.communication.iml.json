@@ -1,0 +1,17 @@
+{
+    "condition": "{{body.type == 'contact.field_updated' && if(parameters.fieldSlug, body.data.field.slug == parameters.fieldSlug, true)}}",
+    "output": {
+        "{{...}}": "{{omit(body.data, 'id', 'contactType', 'createdAt', 'updatedAt', 'fieldSlug', 'fieldSource', 'oldValue', 'newValue', 'eventId', 'eventAt', 'webhookEventId')}}",
+        "id": "{{body.data.documentId}}",
+        "contactType": "{{switch(body.data.contact_type, 'pessoa', 'person', 'empresa', 'company', 'person', 'person', 'company', 'company')}}",
+        "createdAt": "{{if(body.data.createdAt, parseDate(body.data.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.createdAt)}}",
+        "updatedAt": "{{if(body.data.updatedAt, parseDate(body.data.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.updatedAt)}}",
+        "fieldSlug": "{{body.data.field.slug}}",
+        "fieldSource": "{{body.data.field.source}}",
+        "oldValue": "{{body.data.field.oldValue}}",
+        "newValue": "{{body.data.field.newValue}}",
+        "eventId": "{{body.id}}",
+        "eventAt": "{{if(body.timestamp, parseDate(body.timestamp, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.timestamp)}}",
+        "webhookEventId": "{{body.id}}"
+    }
+}

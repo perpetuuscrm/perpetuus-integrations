@@ -1,0 +1,8 @@
+[
+    {
+        "name": "channelId",
+        "type": "text",
+        "label": "Channel ID",
+        "required": true
+    }
+]

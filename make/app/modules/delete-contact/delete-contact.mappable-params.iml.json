@@ -1,0 +1,11 @@
+[
+    {
+        "name": "contactId",
+        "type": "select",
+        "label": "Contact",
+        "options": "rpc://listContacts",
+        "mode": "edit",
+        "required": true,
+        "help": "Map a contact ID, for example from Search contacts, or switch off Map to pick a recent contact."
+    }
+]

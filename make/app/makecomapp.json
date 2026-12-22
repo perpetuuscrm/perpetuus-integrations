@@ -310,6 +310,774 @@
                     "samples": "modules/watch-new-conversations/watch-new-conversations.samples.iml.json",
                     "scope": null
                 }
+            },
+            "getContact": {
+                "label": "Get a contact",
+                "description": "Returns a contact by its ID.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-contact/get-contact.communication.iml.json",
+                    "staticParams": "modules/get-contact/get-contact.static-params.iml.json",
+                    "mappableParams": "modules/get-contact/get-contact.mappable-params.iml.json",
+                    "interface": "modules/get-contact/get-contact.interface.iml.json",
+                    "samples": "modules/get-contact/get-contact.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "updateContact": {
+                "label": "Update a contact",
+                "description": "Updates the fields you fill in of an existing contact.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/update-contact/update-contact.communication.iml.json",
+                    "staticParams": "modules/update-contact/update-contact.static-params.iml.json",
+                    "mappableParams": "modules/update-contact/update-contact.mappable-params.iml.json",
+                    "interface": "modules/update-contact/update-contact.interface.iml.json",
+                    "samples": "modules/update-contact/update-contact.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "addContactNote": {
+                "label": "Add a note to a contact",
+                "description": "Adds a note to the contact's history.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/add-contact-note/add-contact-note.communication.iml.json",
+                    "staticParams": "modules/add-contact-note/add-contact-note.static-params.iml.json",
+                    "mappableParams": "modules/add-contact-note/add-contact-note.mappable-params.iml.json",
+                    "interface": "modules/add-contact-note/add-contact-note.interface.iml.json",
+                    "samples": "modules/add-contact-note/add-contact-note.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "listContactActivities": {
+                "label": "List activities of a contact",
+                "description": "Returns the contact's history, newest first.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/list-contact-activities/list-contact-activities.communication.iml.json",
+                    "staticParams": "modules/list-contact-activities/list-contact-activities.static-params.iml.json",
+                    "mappableParams": "modules/list-contact-activities/list-contact-activities.mappable-params.iml.json",
+                    "interface": "modules/list-contact-activities/list-contact-activities.interface.iml.json",
+                    "samples": "modules/list-contact-activities/list-contact-activities.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "listContactCards": {
+                "label": "List cards of a contact",
+                "description": "Returns the cards linked to a contact, on every board.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/list-contact-cards/list-contact-cards.communication.iml.json",
+                    "staticParams": "modules/list-contact-cards/list-contact-cards.static-params.iml.json",
+                    "mappableParams": "modules/list-contact-cards/list-contact-cards.mappable-params.iml.json",
+                    "interface": "modules/list-contact-cards/list-contact-cards.interface.iml.json",
+                    "samples": "modules/list-contact-cards/list-contact-cards.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "listSegmentContacts": {
+                "label": "List contacts of a segment",
+                "description": "Returns the contacts that match a saved segment.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/list-segment-contacts/list-segment-contacts.communication.iml.json",
+                    "staticParams": "modules/list-segment-contacts/list-segment-contacts.static-params.iml.json",
+                    "mappableParams": "modules/list-segment-contacts/list-segment-contacts.mappable-params.iml.json",
+                    "interface": "modules/list-segment-contacts/list-segment-contacts.interface.iml.json",
+                    "samples": "modules/list-segment-contacts/list-segment-contacts.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "getCard": {
+                "label": "Get a card",
+                "description": "Returns a card by its ID, with its custom fields.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-card/get-card.communication.iml.json",
+                    "staticParams": "modules/get-card/get-card.static-params.iml.json",
+                    "mappableParams": "modules/get-card/get-card.mappable-params.iml.json",
+                    "interface": "modules/get-card/get-card.interface.iml.json",
+                    "samples": "modules/get-card/get-card.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "updateCard": {
+                "label": "Update a card",
+                "description": "Updates the fields you fill in of an existing card.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/update-card/update-card.communication.iml.json",
+                    "staticParams": "modules/update-card/update-card.static-params.iml.json",
+                    "mappableParams": "modules/update-card/update-card.mappable-params.iml.json",
+                    "interface": "modules/update-card/update-card.interface.iml.json",
+                    "samples": "modules/update-card/update-card.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "removeCardTags": {
+                "label": "Remove tags from a card",
+                "description": "Removes tags from a card and keeps the others.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/remove-card-tags/remove-card-tags.communication.iml.json",
+                    "staticParams": "modules/remove-card-tags/remove-card-tags.static-params.iml.json",
+                    "mappableParams": "modules/remove-card-tags/remove-card-tags.mappable-params.iml.json",
+                    "interface": "modules/remove-card-tags/remove-card-tags.interface.iml.json",
+                    "samples": "modules/remove-card-tags/remove-card-tags.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "addCardComment": {
+                "label": "Add a comment to a card",
+                "description": "Adds a comment to a card.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/add-card-comment/add-card-comment.communication.iml.json",
+                    "staticParams": "modules/add-card-comment/add-card-comment.static-params.iml.json",
+                    "mappableParams": "modules/add-card-comment/add-card-comment.mappable-params.iml.json",
+                    "interface": "modules/add-card-comment/add-card-comment.interface.iml.json",
+                    "samples": "modules/add-card-comment/add-card-comment.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "listCardComments": {
+                "label": "List comments of a card",
+                "description": "Returns the comments of a card, newest first.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/list-card-comments/list-card-comments.communication.iml.json",
+                    "staticParams": "modules/list-card-comments/list-card-comments.static-params.iml.json",
+                    "mappableParams": "modules/list-card-comments/list-card-comments.mappable-params.iml.json",
+                    "interface": "modules/list-card-comments/list-card-comments.interface.iml.json",
+                    "samples": "modules/list-card-comments/list-card-comments.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "getTask": {
+                "label": "Get a task",
+                "description": "Returns a task by its ID.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-task/get-task.communication.iml.json",
+                    "staticParams": "modules/get-task/get-task.static-params.iml.json",
+                    "mappableParams": "modules/get-task/get-task.mappable-params.iml.json",
+                    "interface": "modules/get-task/get-task.interface.iml.json",
+                    "samples": "modules/get-task/get-task.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "updateTask": {
+                "label": "Update a task",
+                "description": "Updates the fields you fill in of an existing task.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/update-task/update-task.communication.iml.json",
+                    "staticParams": "modules/update-task/update-task.static-params.iml.json",
+                    "mappableParams": "modules/update-task/update-task.mappable-params.iml.json",
+                    "interface": "modules/update-task/update-task.interface.iml.json",
+                    "samples": "modules/update-task/update-task.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "completeTask": {
+                "label": "Complete a task",
+                "description": "Marks a task as completed.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/complete-task/complete-task.communication.iml.json",
+                    "staticParams": "modules/complete-task/complete-task.static-params.iml.json",
+                    "mappableParams": "modules/complete-task/complete-task.mappable-params.iml.json",
+                    "interface": "modules/complete-task/complete-task.interface.iml.json",
+                    "samples": "modules/complete-task/complete-task.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "searchTasks": {
+                "label": "Search tasks",
+                "description": "Returns a list of tasks, earliest due date first.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/search-tasks/search-tasks.communication.iml.json",
+                    "staticParams": "modules/search-tasks/search-tasks.static-params.iml.json",
+                    "mappableParams": "modules/search-tasks/search-tasks.mappable-params.iml.json",
+                    "interface": "modules/search-tasks/search-tasks.interface.iml.json",
+                    "samples": "modules/search-tasks/search-tasks.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "sendMessage": {
+                "label": "Send a WhatsApp message",
+                "description": "Sends a text message to a contact or to a conversation.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/send-message/send-message.communication.iml.json",
+                    "staticParams": "modules/send-message/send-message.static-params.iml.json",
+                    "mappableParams": "modules/send-message/send-message.mappable-params.iml.json",
+                    "interface": "modules/send-message/send-message.interface.iml.json",
+                    "samples": "modules/send-message/send-message.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "sendTemplate": {
+                "label": "Send a WhatsApp template",
+                "description": "Sends an approved template, also outside the 24-hour window.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/send-template/send-template.communication.iml.json",
+                    "staticParams": "modules/send-template/send-template.static-params.iml.json",
+                    "mappableParams": "modules/send-template/send-template.mappable-params.iml.json",
+                    "interface": "modules/send-template/send-template.interface.iml.json",
+                    "samples": "modules/send-template/send-template.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "sendFile": {
+                "label": "Send a WhatsApp file",
+                "description": "Sends a file to an existing conversation.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/send-file/send-file.communication.iml.json",
+                    "staticParams": "modules/send-file/send-file.static-params.iml.json",
+                    "mappableParams": "modules/send-file/send-file.mappable-params.iml.json",
+                    "interface": "modules/send-file/send-file.interface.iml.json",
+                    "samples": "modules/send-file/send-file.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "addConversationNote": {
+                "label": "Add a note to a conversation",
+                "description": "Adds a private note that only the team sees.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/add-conversation-note/add-conversation-note.communication.iml.json",
+                    "staticParams": "modules/add-conversation-note/add-conversation-note.static-params.iml.json",
+                    "mappableParams": "modules/add-conversation-note/add-conversation-note.mappable-params.iml.json",
+                    "interface": "modules/add-conversation-note/add-conversation-note.interface.iml.json",
+                    "samples": "modules/add-conversation-note/add-conversation-note.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "updateConversationStatus": {
+                "label": "Update the status of a conversation",
+                "description": "Opens, resolves, snoozes or sets a conversation as pending.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/update-conversation-status/update-conversation-status.communication.iml.json",
+                    "staticParams": "modules/update-conversation-status/update-conversation-status.static-params.iml.json",
+                    "mappableParams": "modules/update-conversation-status/update-conversation-status.mappable-params.iml.json",
+                    "interface": "modules/update-conversation-status/update-conversation-status.interface.iml.json",
+                    "samples": "modules/update-conversation-status/update-conversation-status.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "getConversation": {
+                "label": "Get a conversation",
+                "description": "Returns a conversation by its ID.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-conversation/get-conversation.communication.iml.json",
+                    "staticParams": "modules/get-conversation/get-conversation.static-params.iml.json",
+                    "mappableParams": "modules/get-conversation/get-conversation.mappable-params.iml.json",
+                    "interface": "modules/get-conversation/get-conversation.interface.iml.json",
+                    "samples": "modules/get-conversation/get-conversation.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "searchConversations": {
+                "label": "Search conversations",
+                "description": "Returns a list of conversations with their linked cards.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/search-conversations/search-conversations.communication.iml.json",
+                    "staticParams": "modules/search-conversations/search-conversations.static-params.iml.json",
+                    "mappableParams": "modules/search-conversations/search-conversations.mappable-params.iml.json",
+                    "interface": "modules/search-conversations/search-conversations.interface.iml.json",
+                    "samples": "modules/search-conversations/search-conversations.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "listContactConversations": {
+                "label": "List conversations of a contact",
+                "description": "Returns the conversations of a contact.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/list-contact-conversations/list-contact-conversations.communication.iml.json",
+                    "staticParams": "modules/list-contact-conversations/list-contact-conversations.static-params.iml.json",
+                    "mappableParams": "modules/list-contact-conversations/list-contact-conversations.mappable-params.iml.json",
+                    "interface": "modules/list-contact-conversations/list-contact-conversations.interface.iml.json",
+                    "samples": "modules/list-contact-conversations/list-contact-conversations.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "listMessages": {
+                "label": "List messages of a conversation",
+                "description": "Returns the messages of a conversation, newest first.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/list-messages/list-messages.communication.iml.json",
+                    "staticParams": "modules/list-messages/list-messages.static-params.iml.json",
+                    "mappableParams": "modules/list-messages/list-messages.mappable-params.iml.json",
+                    "interface": "modules/list-messages/list-messages.interface.iml.json",
+                    "samples": "modules/list-messages/list-messages.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "createQuote": {
+                "label": "Create a quote",
+                "description": "Creates a new quote with its items.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/create-quote/create-quote.communication.iml.json",
+                    "staticParams": "modules/create-quote/create-quote.static-params.iml.json",
+                    "mappableParams": "modules/create-quote/create-quote.mappable-params.iml.json",
+                    "interface": "modules/create-quote/create-quote.interface.iml.json",
+                    "samples": "modules/create-quote/create-quote.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "activateQuote": {
+                "label": "Activate a quote",
+                "description": "Makes a quote the active one of its card.",
+                "moduleType": "action",
+                "actionCrud": "update",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/activate-quote/activate-quote.communication.iml.json",
+                    "staticParams": "modules/activate-quote/activate-quote.static-params.iml.json",
+                    "mappableParams": "modules/activate-quote/activate-quote.mappable-params.iml.json",
+                    "interface": "modules/activate-quote/activate-quote.interface.iml.json",
+                    "samples": "modules/activate-quote/activate-quote.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "getQuote": {
+                "label": "Get a quote",
+                "description": "Returns a quote by its ID.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-quote/get-quote.communication.iml.json",
+                    "staticParams": "modules/get-quote/get-quote.static-params.iml.json",
+                    "mappableParams": "modules/get-quote/get-quote.mappable-params.iml.json",
+                    "interface": "modules/get-quote/get-quote.interface.iml.json",
+                    "samples": "modules/get-quote/get-quote.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "downloadQuotePdf": {
+                "label": "Download the PDF of a quote",
+                "description": "Returns the PDF file of a quote.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/download-quote-pdf/download-quote-pdf.communication.iml.json",
+                    "staticParams": "modules/download-quote-pdf/download-quote-pdf.static-params.iml.json",
+                    "mappableParams": "modules/download-quote-pdf/download-quote-pdf.mappable-params.iml.json",
+                    "interface": "modules/download-quote-pdf/download-quote-pdf.interface.iml.json",
+                    "samples": "modules/download-quote-pdf/download-quote-pdf.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "searchQuotes": {
+                "label": "Search quotes",
+                "description": "Returns a list of quotes, newest first.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/search-quotes/search-quotes.communication.iml.json",
+                    "staticParams": "modules/search-quotes/search-quotes.static-params.iml.json",
+                    "mappableParams": "modules/search-quotes/search-quotes.mappable-params.iml.json",
+                    "interface": "modules/search-quotes/search-quotes.interface.iml.json",
+                    "samples": "modules/search-quotes/search-quotes.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "createProduct": {
+                "label": "Create a product",
+                "description": "Creates a new product or service in the catalog.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/create-product/create-product.communication.iml.json",
+                    "staticParams": "modules/create-product/create-product.static-params.iml.json",
+                    "mappableParams": "modules/create-product/create-product.mappable-params.iml.json",
+                    "interface": "modules/create-product/create-product.interface.iml.json",
+                    "samples": "modules/create-product/create-product.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "searchProducts": {
+                "label": "Search products",
+                "description": "Returns a list of active products filtered by name or code.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/search-products/search-products.communication.iml.json",
+                    "staticParams": "modules/search-products/search-products.static-params.iml.json",
+                    "mappableParams": "modules/search-products/search-products.mappable-params.iml.json",
+                    "interface": "modules/search-products/search-products.interface.iml.json",
+                    "samples": "modules/search-products/search-products.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "searchBoards": {
+                "label": "Search boards",
+                "description": "Returns a list of boards filtered by name.",
+                "moduleType": "search",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/search-boards/search-boards.communication.iml.json",
+                    "staticParams": "modules/search-boards/search-boards.static-params.iml.json",
+                    "mappableParams": "modules/search-boards/search-boards.mappable-params.iml.json",
+                    "interface": "modules/search-boards/search-boards.interface.iml.json",
+                    "samples": "modules/search-boards/search-boards.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "getBoardStructure": {
+                "label": "Get the structure of a board",
+                "description": "Returns the phases, custom fields and tags of a board.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-board-structure/get-board-structure.communication.iml.json",
+                    "staticParams": "modules/get-board-structure/get-board-structure.static-params.iml.json",
+                    "mappableParams": "modules/get-board-structure/get-board-structure.mappable-params.iml.json",
+                    "interface": "modules/get-board-structure/get-board-structure.interface.iml.json",
+                    "samples": "modules/get-board-structure/get-board-structure.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "getBoardReport": {
+                "label": "Get the report of a board",
+                "description": "Returns the numbers of a board: cards, values, phases and assignees.",
+                "moduleType": "action",
+                "actionCrud": "read",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/get-board-report/get-board-report.communication.iml.json",
+                    "staticParams": "modules/get-board-report/get-board-report.static-params.iml.json",
+                    "mappableParams": "modules/get-board-report/get-board-report.mappable-params.iml.json",
+                    "interface": "modules/get-board-report/get-board-report.interface.iml.json",
+                    "samples": "modules/get-board-report/get-board-report.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "createTag": {
+                "label": "Create a tag",
+                "description": "Creates a new tag on a board.",
+                "moduleType": "action",
+                "actionCrud": "create",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/create-tag/create-tag.communication.iml.json",
+                    "staticParams": "modules/create-tag/create-tag.static-params.iml.json",
+                    "mappableParams": "modules/create-tag/create-tag.mappable-params.iml.json",
+                    "interface": "modules/create-tag/create-tag.interface.iml.json",
+                    "samples": "modules/create-tag/create-tag.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchUpdatedCards": {
+                "label": "Watch updated cards",
+                "description": "Triggers instantly when the title, description, value, due date, phase, contact, assignees or tags of a card change. A scenario that changes the same record can trigger itself: filter by field to avoid a loop.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "cardUpdated",
+                "codeFiles": {
+                    "communication": "modules/watch-updated-cards/watch-updated-cards.communication.iml.json",
+                    "staticParams": "modules/watch-updated-cards/watch-updated-cards.static-params.iml.json",
+                    "interface": "modules/watch-updated-cards/watch-updated-cards.interface.iml.json",
+                    "samples": "modules/watch-updated-cards/watch-updated-cards.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchCardFieldChanges": {
+                "label": "Watch card field changes",
+                "description": "Triggers instantly when a custom field, the title, the description or the due date of a card changes, with the old and new value. A scenario that changes the same record can trigger itself: filter by field to avoid a loop.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "cardFieldUpdated",
+                "codeFiles": {
+                    "communication": "modules/watch-card-field-changes/watch-card-field-changes.communication.iml.json",
+                    "staticParams": "modules/watch-card-field-changes/watch-card-field-changes.static-params.iml.json",
+                    "interface": "modules/watch-card-field-changes/watch-card-field-changes.interface.iml.json",
+                    "samples": "modules/watch-card-field-changes/watch-card-field-changes.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchCardTagChanges": {
+                "label": "Watch card tag changes",
+                "description": "Triggers instantly when tags are added to or removed from a card.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "cardTagsChanged",
+                "codeFiles": {
+                    "communication": "modules/watch-card-tag-changes/watch-card-tag-changes.communication.iml.json",
+                    "staticParams": "modules/watch-card-tag-changes/watch-card-tag-changes.static-params.iml.json",
+                    "interface": "modules/watch-card-tag-changes/watch-card-tag-changes.interface.iml.json",
+                    "samples": "modules/watch-card-tag-changes/watch-card-tag-changes.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchCardAssigneeChanges": {
+                "label": "Watch card assignee changes",
+                "description": "Triggers instantly when someone is added to or removed from the assignees of a card.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "cardAssigneeChanged",
+                "codeFiles": {
+                    "communication": "modules/watch-card-assignee-changes/watch-card-assignee-changes.communication.iml.json",
+                    "staticParams": "modules/watch-card-assignee-changes/watch-card-assignee-changes.static-params.iml.json",
+                    "interface": "modules/watch-card-assignee-changes/watch-card-assignee-changes.interface.iml.json",
+                    "samples": "modules/watch-card-assignee-changes/watch-card-assignee-changes.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchUpdatedContacts": {
+                "label": "Watch updated contacts",
+                "description": "Triggers instantly when one or more fields of a contact change. A scenario that changes the same record can trigger itself: filter by field to avoid a loop.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "contactUpdated",
+                "codeFiles": {
+                    "communication": "modules/watch-updated-contacts/watch-updated-contacts.communication.iml.json",
+                    "staticParams": "modules/watch-updated-contacts/watch-updated-contacts.static-params.iml.json",
+                    "interface": "modules/watch-updated-contacts/watch-updated-contacts.interface.iml.json",
+                    "samples": "modules/watch-updated-contacts/watch-updated-contacts.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchContactFieldChanges": {
+                "label": "Watch contact field changes",
+                "description": "Triggers instantly when a contact field changes, once per field, with the old and new value. A scenario that changes the same record can trigger itself: filter by field to avoid a loop.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "contactFieldUpdated",
+                "codeFiles": {
+                    "communication": "modules/watch-contact-field-changes/watch-contact-field-changes.communication.iml.json",
+                    "staticParams": "modules/watch-contact-field-changes/watch-contact-field-changes.static-params.iml.json",
+                    "interface": "modules/watch-contact-field-changes/watch-contact-field-changes.interface.iml.json",
+                    "samples": "modules/watch-contact-field-changes/watch-contact-field-changes.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchNewTasks": {
+                "label": "Watch new tasks",
+                "description": "Triggers instantly when a task is created.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "taskCreated",
+                "codeFiles": {
+                    "communication": "modules/watch-new-tasks/watch-new-tasks.communication.iml.json",
+                    "staticParams": "modules/watch-new-tasks/watch-new-tasks.static-params.iml.json",
+                    "interface": "modules/watch-new-tasks/watch-new-tasks.interface.iml.json",
+                    "samples": "modules/watch-new-tasks/watch-new-tasks.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchUpdatedTasks": {
+                "label": "Watch updated tasks",
+                "description": "Triggers instantly when a task changes, except for its completion. A scenario that changes the same record can trigger itself: filter by field to avoid a loop.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "taskUpdated",
+                "codeFiles": {
+                    "communication": "modules/watch-updated-tasks/watch-updated-tasks.communication.iml.json",
+                    "staticParams": "modules/watch-updated-tasks/watch-updated-tasks.static-params.iml.json",
+                    "interface": "modules/watch-updated-tasks/watch-updated-tasks.interface.iml.json",
+                    "samples": "modules/watch-updated-tasks/watch-updated-tasks.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchCompletedTasksInstant": {
+                "label": "Watch completed tasks (instant)",
+                "description": "Triggers instantly when a task moves to a completed status, including a task that was reopened.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "taskCompleted",
+                "codeFiles": {
+                    "communication": "modules/watch-completed-tasks-instant/watch-completed-tasks-instant.communication.iml.json",
+                    "staticParams": "modules/watch-completed-tasks-instant/watch-completed-tasks-instant.static-params.iml.json",
+                    "interface": "modules/watch-completed-tasks-instant/watch-completed-tasks-instant.interface.iml.json",
+                    "samples": "modules/watch-completed-tasks-instant/watch-completed-tasks-instant.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchContactsEnteringSegment": {
+                "label": "Watch contacts entering a segment",
+                "description": "Triggers when a segment is recalculated and now includes the contact.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "contactEnteredSegment",
+                "codeFiles": {
+                    "communication": "modules/watch-contacts-entering-segment/watch-contacts-entering-segment.communication.iml.json",
+                    "staticParams": "modules/watch-contacts-entering-segment/watch-contacts-entering-segment.static-params.iml.json",
+                    "interface": "modules/watch-contacts-entering-segment/watch-contacts-entering-segment.interface.iml.json",
+                    "samples": "modules/watch-contacts-entering-segment/watch-contacts-entering-segment.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "watchContactsLeavingSegment": {
+                "label": "Watch contacts leaving a segment",
+                "description": "Triggers when a segment is recalculated and no longer includes the contact.",
+                "moduleType": "instant_trigger",
+                "actionCrud": null,
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhook": "contactLeftSegment",
+                "codeFiles": {
+                    "communication": "modules/watch-contacts-leaving-segment/watch-contacts-leaving-segment.communication.iml.json",
+                    "staticParams": "modules/watch-contacts-leaving-segment/watch-contacts-leaving-segment.static-params.iml.json",
+                    "interface": "modules/watch-contacts-leaving-segment/watch-contacts-leaving-segment.interface.iml.json",
+                    "samples": "modules/watch-contacts-leaving-segment/watch-contacts-leaving-segment.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "deleteCard": {
+                "label": "Delete a card",
+                "description": "Deletes a card permanently. This action cannot be undone.",
+                "moduleType": "action",
+                "actionCrud": "delete",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/delete-card/delete-card.communication.iml.json",
+                    "staticParams": "modules/delete-card/delete-card.static-params.iml.json",
+                    "mappableParams": "modules/delete-card/delete-card.mappable-params.iml.json",
+                    "interface": "modules/delete-card/delete-card.interface.iml.json",
+                    "samples": "modules/delete-card/delete-card.samples.iml.json",
+                    "scope": null
+                }
+            },
+            "deleteContact": {
+                "label": "Delete a contact",
+                "description": "Deletes a contact permanently. A contact that still has cards is refused. This action cannot be undone.",
+                "moduleType": "action",
+                "actionCrud": "delete",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "modules/delete-contact/delete-contact.communication.iml.json",
+                    "staticParams": "modules/delete-contact/delete-contact.static-params.iml.json",
+                    "mappableParams": "modules/delete-contact/delete-contact.mappable-params.iml.json",
+                    "interface": "modules/delete-contact/delete-contact.interface.iml.json",
+                    "samples": "modules/delete-contact/delete-contact.samples.iml.json",
+                    "scope": null
+                }
             }
         },
         "function": {},
@@ -385,6 +1153,78 @@
                     "communication": "rpcs/list-task-statuses/list-task-statuses.communication.iml.json",
                     "params": "rpcs/list-task-statuses/list-task-statuses.params.iml.json"
                 }
+            },
+            "listChannels": {
+                "label": "List WhatsApp channels",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-channels/list-channels.communication.iml.json",
+                    "params": "rpcs/list-channels/list-channels.params.iml.json"
+                }
+            },
+            "listTemplates": {
+                "label": "List WhatsApp templates",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-templates/list-templates.communication.iml.json",
+                    "params": "rpcs/list-templates/list-templates.params.iml.json"
+                }
+            },
+            "listConversations": {
+                "label": "List open conversations",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-conversations/list-conversations.communication.iml.json",
+                    "params": "rpcs/list-conversations/list-conversations.params.iml.json"
+                }
+            },
+            "listTasks": {
+                "label": "List open tasks",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-tasks/list-tasks.communication.iml.json",
+                    "params": "rpcs/list-tasks/list-tasks.params.iml.json"
+                }
+            },
+            "listQuotes": {
+                "label": "List quotes",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-quotes/list-quotes.communication.iml.json",
+                    "params": "rpcs/list-quotes/list-quotes.params.iml.json"
+                }
+            },
+            "listProducts": {
+                "label": "List products",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-products/list-products.communication.iml.json",
+                    "params": "rpcs/list-products/list-products.params.iml.json"
+                }
+            },
+            "listSegments": {
+                "label": "List segments",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-segments/list-segments.communication.iml.json",
+                    "params": "rpcs/list-segments/list-segments.params.iml.json"
+                }
+            },
+            "listCardFieldKeys": {
+                "label": "List custom field slugs",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "codeFiles": {
+                    "communication": "rpcs/list-card-field-keys/list-card-field-keys.communication.iml.json",
+                    "params": "rpcs/list-card-field-keys/list-card-field-keys.params.iml.json"
+                }
             }
         },
         "webhook": {
@@ -458,6 +1298,138 @@
                     "params": "webhooks/conversation-created/conversation-created.params.iml.json",
                     "attach": "webhooks/conversation-created/conversation-created.attach.iml.json",
                     "detach": "webhooks/conversation-created/conversation-created.detach.iml.json"
+                }
+            },
+            "cardUpdated": {
+                "label": "Updated cards",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/card-updated/card-updated.communication.iml.json",
+                    "params": "webhooks/card-updated/card-updated.params.iml.json",
+                    "attach": "webhooks/card-updated/card-updated.attach.iml.json",
+                    "detach": "webhooks/card-updated/card-updated.detach.iml.json"
+                }
+            },
+            "cardFieldUpdated": {
+                "label": "Card field changes",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/card-field-updated/card-field-updated.communication.iml.json",
+                    "params": "webhooks/card-field-updated/card-field-updated.params.iml.json",
+                    "attach": "webhooks/card-field-updated/card-field-updated.attach.iml.json",
+                    "detach": "webhooks/card-field-updated/card-field-updated.detach.iml.json"
+                }
+            },
+            "cardTagsChanged": {
+                "label": "Card tag changes",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/card-tags-changed/card-tags-changed.communication.iml.json",
+                    "params": "webhooks/card-tags-changed/card-tags-changed.params.iml.json",
+                    "attach": "webhooks/card-tags-changed/card-tags-changed.attach.iml.json",
+                    "detach": "webhooks/card-tags-changed/card-tags-changed.detach.iml.json"
+                }
+            },
+            "cardAssigneeChanged": {
+                "label": "Card assignee changes",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/card-assignee-changed/card-assignee-changed.communication.iml.json",
+                    "params": "webhooks/card-assignee-changed/card-assignee-changed.params.iml.json",
+                    "attach": "webhooks/card-assignee-changed/card-assignee-changed.attach.iml.json",
+                    "detach": "webhooks/card-assignee-changed/card-assignee-changed.detach.iml.json"
+                }
+            },
+            "contactUpdated": {
+                "label": "Updated contacts",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/contact-updated/contact-updated.communication.iml.json",
+                    "params": "webhooks/contact-updated/contact-updated.params.iml.json",
+                    "attach": "webhooks/contact-updated/contact-updated.attach.iml.json",
+                    "detach": "webhooks/contact-updated/contact-updated.detach.iml.json"
+                }
+            },
+            "contactFieldUpdated": {
+                "label": "Contact field changes",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/contact-field-updated/contact-field-updated.communication.iml.json",
+                    "params": "webhooks/contact-field-updated/contact-field-updated.params.iml.json",
+                    "attach": "webhooks/contact-field-updated/contact-field-updated.attach.iml.json",
+                    "detach": "webhooks/contact-field-updated/contact-field-updated.detach.iml.json"
+                }
+            },
+            "taskCreated": {
+                "label": "New tasks",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/task-created/task-created.communication.iml.json",
+                    "params": "webhooks/task-created/task-created.params.iml.json",
+                    "attach": "webhooks/task-created/task-created.attach.iml.json",
+                    "detach": "webhooks/task-created/task-created.detach.iml.json"
+                }
+            },
+            "taskUpdated": {
+                "label": "Updated tasks",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/task-updated/task-updated.communication.iml.json",
+                    "params": "webhooks/task-updated/task-updated.params.iml.json",
+                    "attach": "webhooks/task-updated/task-updated.attach.iml.json",
+                    "detach": "webhooks/task-updated/task-updated.detach.iml.json"
+                }
+            },
+            "taskCompleted": {
+                "label": "Completed tasks",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/task-completed/task-completed.communication.iml.json",
+                    "params": "webhooks/task-completed/task-completed.params.iml.json",
+                    "attach": "webhooks/task-completed/task-completed.attach.iml.json",
+                    "detach": "webhooks/task-completed/task-completed.detach.iml.json"
+                }
+            },
+            "contactEnteredSegment": {
+                "label": "Contacts entering a segment",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/contact-entered-segment/contact-entered-segment.communication.iml.json",
+                    "params": "webhooks/contact-entered-segment/contact-entered-segment.params.iml.json",
+                    "attach": "webhooks/contact-entered-segment/contact-entered-segment.attach.iml.json",
+                    "detach": "webhooks/contact-entered-segment/contact-entered-segment.detach.iml.json"
+                }
+            },
+            "contactLeftSegment": {
+                "label": "Contacts leaving a segment",
+                "connection": "perpetuus",
+                "altConnection": null,
+                "webhookType": "web",
+                "codeFiles": {
+                    "communication": "webhooks/contact-left-segment/contact-left-segment.communication.iml.json",
+                    "params": "webhooks/contact-left-segment/contact-left-segment.params.iml.json",
+                    "attach": "webhooks/contact-left-segment/contact-left-segment.attach.iml.json",
+                    "detach": "webhooks/contact-left-segment/contact-left-segment.detach.iml.json"
                 }
             }
         },

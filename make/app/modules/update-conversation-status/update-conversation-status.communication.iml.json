@@ -1,0 +1,49 @@
+[
+    {
+        "url": "/chat/conversations/{{parameters.conversationId}}/status",
+        "method": "POST",
+        "body": {
+            "status": "{{parameters.status}}"
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            }
+        }
+    },
+    {
+        "url": "/chat/conversations/{{parameters.conversationId}}",
+        "method": "GET",
+        "response": {
+            "output": {
+                "{{...}}": "{{omit(body, 'id', 'channelId', 'unreadCount', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'lastActivityAt', 'createdAt')}}",
+                "id": "{{toString(body.id)}}",
+                "channelId": "{{toString(body.inbox_id)}}",
+                "unreadCount": "{{body.unread_count}}",
+                "contactName": "{{body.contact.name}}",
+                "contactEmail": "{{body.contact.email}}",
+                "contactPhone": "{{body.contact.phone_number}}",
+                "cardId": "{{body.linkedCard.documentId}}",
+                "cardTitle": "{{body.linkedCard.title}}",
+                "boardId": "{{body.linkedCard.board.documentId}}",
+                "lastActivityAt": "{{if(body.last_activity_at, parseDate(body.last_activity_at, 'X'), body.last_activity_at)}}",
+                "createdAt": "{{if(body.created_at, parseDate(body.created_at, 'X'), body.created_at)}}"
+            }
+        }
+    }
+]

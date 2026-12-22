@@ -1,0 +1,66 @@
+[
+    {
+        "name": "name",
+        "type": "text",
+        "label": "Name",
+        "required": true
+    },
+    {
+        "name": "sku",
+        "type": "text",
+        "label": "Product code",
+        "required": true,
+        "help": "A unique code (SKU) in your organization."
+    },
+    {
+        "name": "price",
+        "type": "number",
+        "label": "Price",
+        "required": true
+    },
+    {
+        "name": "salePrice",
+        "type": "number",
+        "label": "Sale price"
+    },
+    {
+        "name": "type",
+        "type": "select",
+        "label": "Type",
+        "options": [
+            {
+                "label": "Physical product",
+                "value": "physical"
+            },
+            {
+                "label": "Digital product",
+                "value": "digital"
+            },
+            {
+                "label": "Service",
+                "value": "service"
+            }
+        ]
+    },
+    {
+        "name": "billingType",
+        "type": "select",
+        "label": "Billing type",
+        "options": [
+            {
+                "label": "One time",
+                "value": "one_time"
+            },
+            {
+                "label": "Recurring",
+                "value": "recurring"
+            }
+        ]
+    },
+    {
+        "name": "description",
+        "type": "text",
+        "label": "Description",
+        "multiline": true
+    }
+]

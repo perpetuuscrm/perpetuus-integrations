@@ -1,0 +1,28 @@
+{
+    "url": "/comments",
+    "method": "GET",
+    "qs": {
+        "filters[card][documentId]": "{{parameters.cardId}}",
+        "filters[type]": "{{if(parameters.includeSystem, undefined, 'user')}}",
+        "sort": "createdAt:desc",
+        "limit": 100
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{ifempty(body.data, body)}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'cardId', 'authorName', 'authorEmail', 'createdAt')}}",
+            "id": "{{item.documentId}}",
+            "cardId": "{{ifempty(item.card.documentId, parameters.cardId)}}",
+            "authorName": "{{ifempty(item.author.name, item.author.username)}}",
+            "authorEmail": "{{item.author.email}}",
+            "createdAt": "{{if(item.createdAt, parseDate(item.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.createdAt)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "start": "{{(pagination.page - 1) * 100}}"
+        },
+        "condition": "{{length(ifempty(body.data, body)) == 100}}"
+    }
+}

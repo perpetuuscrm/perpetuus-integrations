@@ -1,0 +1,101 @@
+[
+    {
+        "name": "boardId",
+        "label": "Board ID",
+        "type": "text"
+    },
+    {
+        "name": "boardName",
+        "label": "Board name",
+        "type": "text"
+    },
+    {
+        "name": "currency",
+        "label": "Currency",
+        "type": "text"
+    },
+    {
+        "name": "dateRange",
+        "label": "Date range",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "from",
+                "label": "From",
+                "type": "text"
+            },
+            {
+                "name": "to",
+                "label": "To",
+                "type": "text"
+            }
+        ]
+    },
+    {
+        "name": "summary",
+        "label": "Summary",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "totalCards",
+                "label": "Total cards",
+                "type": "number"
+            },
+            {
+                "name": "totalValue",
+                "label": "Total value",
+                "type": "number"
+            },
+            {
+                "name": "wonCount",
+                "label": "Won cards",
+                "type": "number"
+            },
+            {
+                "name": "wonValue",
+                "label": "Won value",
+                "type": "number"
+            },
+            {
+                "name": "lostCount",
+                "label": "Lost cards",
+                "type": "number"
+            },
+            {
+                "name": "opportunityValue",
+                "label": "Open value",
+                "type": "number"
+            },
+            {
+                "name": "unassignedCount",
+                "label": "Cards without assignee",
+                "type": "number"
+            },
+            {
+                "name": "untaggedCount",
+                "label": "Cards without tag",
+                "type": "number"
+            }
+        ]
+    },
+    {
+        "name": "phases",
+        "label": "Phases",
+        "type": "array"
+    },
+    {
+        "name": "assignees",
+        "label": "Assignees",
+        "type": "array"
+    },
+    {
+        "name": "tags",
+        "label": "Tags",
+        "type": "array"
+    },
+    {
+        "name": "createdByDay",
+        "label": "Created by day",
+        "type": "array"
+    }
+]

@@ -1,0 +1,114 @@
+[
+    {
+        "name": "id",
+        "label": "Task ID",
+        "type": "text"
+    },
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text"
+    },
+    {
+        "name": "description",
+        "label": "Description",
+        "type": "text"
+    },
+    {
+        "name": "type",
+        "label": "Type",
+        "type": "text"
+    },
+    {
+        "name": "priority",
+        "label": "Priority",
+        "type": "text"
+    },
+    {
+        "name": "taskStatus",
+        "label": "Status",
+        "type": "text"
+    },
+    {
+        "name": "dueDate",
+        "label": "Due date",
+        "type": "date"
+    },
+    {
+        "name": "completedAt",
+        "label": "Completed at",
+        "type": "date"
+    },
+    {
+        "name": "recurrence",
+        "label": "Recurrence",
+        "type": "text"
+    },
+    {
+        "name": "cardId",
+        "label": "Card ID",
+        "type": "text"
+    },
+    {
+        "name": "card",
+        "label": "Card",
+        "type": "collection",
+        "spec": [
+            {
+                "name": "documentId",
+                "label": "Card ID",
+                "type": "text"
+            },
+            {
+                "name": "title",
+                "label": "Title",
+                "type": "text"
+            }
+        ]
+    },
+    {
+        "name": "assigneeIds",
+        "label": "Assignee IDs",
+        "type": "array",
+        "spec": {
+            "type": "text",
+            "label": "Assignee ID"
+        }
+    },
+    {
+        "name": "assignees",
+        "label": "Assignees",
+        "type": "array",
+        "spec": {
+            "type": "collection",
+            "label": "Assignee",
+            "spec": [
+                {
+                    "name": "documentId",
+                    "label": "Assignee ID",
+                    "type": "text"
+                },
+                {
+                    "name": "displayName",
+                    "label": "Display name",
+                    "type": "text"
+                },
+                {
+                    "name": "role",
+                    "label": "Role",
+                    "type": "text"
+                }
+            ]
+        }
+    },
+    {
+        "name": "createdAt",
+        "label": "Created at",
+        "type": "date"
+    },
+    {
+        "name": "updatedAt",
+        "label": "Updated at",
+        "type": "date"
+    }
+]

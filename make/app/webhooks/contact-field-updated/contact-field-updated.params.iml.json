@@ -1,0 +1,9 @@
+[
+    {
+        "name": "fieldSlug",
+        "type": "text",
+        "label": "Field",
+        "required": false,
+        "help": "Only this field, for example `email`, `phone`, `contact_type`, `city`, `birthdate` or the key of a custom field. Leave it empty to watch every field."
+    }
+]

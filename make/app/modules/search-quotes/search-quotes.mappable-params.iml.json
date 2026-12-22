@@ -1,0 +1,62 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": {
+            "store": "rpc://listBoards",
+            "nested": [
+                {
+                    "name": "cardId",
+                    "type": "select",
+                    "label": "Card",
+                    "options": "rpc://listCards",
+                    "mode": "edit",
+                    "required": false,
+                    "help": "Map the card ID from a previous module, or switch off Map to pick a recent card of the selected board."
+                }
+            ]
+        },
+        "help": "Only used to list the cards below."
+    },
+    {
+        "name": "contactId",
+        "type": "select",
+        "label": "Contact",
+        "options": "rpc://listContacts",
+        "mode": "edit",
+        "required": false,
+        "help": "Map a contact ID, for example from Search contacts, or switch off Map to pick a recent contact."
+    },
+    {
+        "name": "status",
+        "type": "select",
+        "label": "Status",
+        "options": [
+            {
+                "label": "Draft",
+                "value": "draft"
+            },
+            {
+                "label": "Active",
+                "value": "active"
+            },
+            {
+                "label": "Won",
+                "value": "won"
+            },
+            {
+                "label": "Lost",
+                "value": "lost"
+            }
+        ]
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of quotes to return. Leave it empty to return up to 100."
+    }
+]

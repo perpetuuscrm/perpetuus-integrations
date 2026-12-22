@@ -1,0 +1,12 @@
+[
+    {
+        "name": "id",
+        "label": "Card ID",
+        "type": "text"
+    },
+    {
+        "name": "deleted",
+        "label": "Deleted",
+        "type": "boolean"
+    }
+]

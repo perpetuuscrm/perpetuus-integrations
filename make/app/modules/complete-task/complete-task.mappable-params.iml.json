@@ -1,0 +1,19 @@
+[
+    {
+        "name": "taskId",
+        "type": "select",
+        "label": "Task",
+        "options": "rpc://listTasks",
+        "mode": "edit",
+        "required": true,
+        "help": "Map the task ID from a previous module, or switch off Map to pick an open task."
+    },
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": "rpc://listBoards",
+        "help": "Board of the task. When it is given, the task gets the name that board uses for a completed task, such as `Concluído`. Otherwise it gets `completed`."
+    }
+]

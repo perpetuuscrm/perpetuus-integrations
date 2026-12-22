@@ -1,0 +1,9 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": true,
+        "options": "rpc://listBoards"
+    }
+]

@@ -1,0 +1,39 @@
+{
+    "url": "/comments",
+    "method": "POST",
+    "body": {
+        "data": {
+            "card": "{{parameters.cardId}}",
+            "content": "{{parameters.content}}",
+            "contentFormat": "plain"
+        }
+    },
+    "response": {
+        "error": {
+            "500": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "502": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "503": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "504": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            }
+        },
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'cardId', 'authorName', 'authorEmail', 'createdAt')}}",
+            "id": "{{body.documentId}}",
+            "cardId": "{{ifempty(body.card.documentId, parameters.cardId)}}",
+            "authorName": "{{ifempty(body.author.name, body.author.username)}}",
+            "authorEmail": "{{body.author.email}}",
+            "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}"
+        }
+    }
+}

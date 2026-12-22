@@ -1,0 +1,51 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": "rpc://listBoards",
+        "help": "Only cards of this board. Leave it empty to watch every board."
+    },
+    {
+        "name": "changedField",
+        "type": "select",
+        "label": "Changed field",
+        "required": false,
+        "options": [
+            {
+                "label": "Title",
+                "value": "title"
+            },
+            {
+                "label": "Description",
+                "value": "description"
+            },
+            {
+                "label": "Value",
+                "value": "value"
+            },
+            {
+                "label": "Due date",
+                "value": "dueDate"
+            },
+            {
+                "label": "Phase",
+                "value": "currentPhase"
+            },
+            {
+                "label": "Contact",
+                "value": "contact"
+            },
+            {
+                "label": "Assignees",
+                "value": "assignees"
+            },
+            {
+                "label": "Tags",
+                "value": "tags"
+            }
+        ],
+        "help": "Only updates that changed this field. Leave it empty to receive every update."
+    }
+]

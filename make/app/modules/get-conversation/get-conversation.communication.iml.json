@@ -1,0 +1,20 @@
+{
+    "url": "/chat/conversations/{{parameters.conversationId}}",
+    "method": "GET",
+    "response": {
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'channelId', 'unreadCount', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'lastActivityAt', 'createdAt')}}",
+            "id": "{{toString(body.id)}}",
+            "channelId": "{{toString(body.inbox_id)}}",
+            "unreadCount": "{{body.unread_count}}",
+            "contactName": "{{body.contact.name}}",
+            "contactEmail": "{{body.contact.email}}",
+            "contactPhone": "{{body.contact.phone_number}}",
+            "cardId": "{{body.linkedCard.documentId}}",
+            "cardTitle": "{{body.linkedCard.title}}",
+            "boardId": "{{body.linkedCard.board.documentId}}",
+            "lastActivityAt": "{{if(body.last_activity_at, parseDate(body.last_activity_at, 'X'), body.last_activity_at)}}",
+            "createdAt": "{{if(body.created_at, parseDate(body.created_at, 'X'), body.created_at)}}"
+        }
+    }
+}

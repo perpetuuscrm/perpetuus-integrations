@@ -1,0 +1,45 @@
+{
+    "url": "/products",
+    "method": "POST",
+    "body": {
+        "data": {
+            "name": "{{parameters.name}}",
+            "sku": "{{parameters.sku}}",
+            "price": "{{parameters.price}}",
+            "salePrice": "{{ifempty(parameters.salePrice, undefined)}}",
+            "productType": "{{ifempty(parameters.type, undefined)}}",
+            "billingType": "{{ifempty(parameters.billingType, undefined)}}",
+            "description": "{{ifempty(parameters.description, undefined)}}"
+        }
+    },
+    "response": {
+        "error": {
+            "500": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "502": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "503": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "504": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            }
+        },
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'description', 'type', 'price', 'salePrice', 'active', 'categoryNames')}}",
+            "id": "{{body.documentId}}",
+            "description": "{{ifempty(body.description, body.shortDescription)}}",
+            "type": "{{body.productType}}",
+            "price": "{{if(ifempty(body.price, '') == '', null, body.price * 1)}}",
+            "salePrice": "{{if(ifempty(body.salePrice, '') == '', null, body.salePrice * 1)}}",
+            "active": "{{body.active != false}}",
+            "categoryNames": "{{map(body.categories, 'name')}}"
+        }
+    }
+}

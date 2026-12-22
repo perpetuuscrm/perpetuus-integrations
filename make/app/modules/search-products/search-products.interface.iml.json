@@ -1,0 +1,61 @@
+[
+    {
+        "name": "id",
+        "label": "Product ID",
+        "type": "text"
+    },
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text"
+    },
+    {
+        "name": "sku",
+        "label": "Product code",
+        "type": "text"
+    },
+    {
+        "name": "description",
+        "label": "Description",
+        "type": "text"
+    },
+    {
+        "name": "type",
+        "label": "Type",
+        "type": "text"
+    },
+    {
+        "name": "billingType",
+        "label": "Billing type",
+        "type": "text"
+    },
+    {
+        "name": "price",
+        "label": "Price",
+        "type": "number"
+    },
+    {
+        "name": "salePrice",
+        "label": "Sale price",
+        "type": "number"
+    },
+    {
+        "name": "currency",
+        "label": "Currency",
+        "type": "text"
+    },
+    {
+        "name": "active",
+        "label": "Active",
+        "type": "boolean"
+    },
+    {
+        "name": "categoryNames",
+        "label": "Category names",
+        "type": "array",
+        "spec": {
+            "type": "text",
+            "label": "Category name"
+        }
+    }
+]

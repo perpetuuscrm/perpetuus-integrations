@@ -1,0 +1,15 @@
+{
+    "id": "pd4r5t6y7u8i9o0p1a2s3d",
+    "name": "Monthly plan",
+    "sku": "PLAN-01",
+    "description": "Service with monthly billing.",
+    "type": "service",
+    "billingType": "recurring",
+    "price": 500,
+    "salePrice": null,
+    "currency": "BRL",
+    "active": true,
+    "categoryNames": [
+        "Plans"
+    ]
+}

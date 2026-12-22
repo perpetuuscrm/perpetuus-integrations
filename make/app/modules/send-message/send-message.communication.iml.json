@@ -1,0 +1,92 @@
+[
+    {
+        "condition": "{{parameters.sendTo != 'conversation'}}",
+        "url": "/chat/contacts/{{parameters.contactId}}/conversations",
+        "method": "GET",
+        "response": {
+            "temp": {
+                "existingId": "{{get(toCollection(sort(ifempty(body.payload, emptyarray), 'asc', 'last_activity_at'), 'inbox_id', 'id'), parameters.channelId)}}"
+            }
+        }
+    },
+    {
+        "condition": "{{if(ifempty(parameters.conversationId, temp.existingId), true, false)}}",
+        "url": "/chat/conversations/{{ifempty(parameters.conversationId, temp.existingId)}}/messages",
+        "method": "POST",
+        "body": {
+            "content": "{{parameters.text}}"
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            },
+            "temp": {
+                "messageId": "{{toString(body.id)}}",
+                "messageStatus": "{{body.status}}"
+            }
+        }
+    },
+    {
+        "condition": {
+            "condition": "{{if(ifempty(parameters.conversationId, temp.existingId), false, true)}}",
+            "default": {
+                "conversationId": "{{ifempty(parameters.conversationId, temp.existingId)}}",
+                "messageId": "{{temp.messageId}}",
+                "content": "{{parameters.text}}",
+                "status": "{{temp.messageStatus}}",
+                "conversationStarted": false,
+                "cardId": null
+            }
+        },
+        "url": "/chat/conversations/start",
+        "method": "POST",
+        "body": {
+            "contactDocumentId": "{{parameters.contactId}}",
+            "inboxId": "{{parameters.channelId * 1}}",
+            "message": "{{parameters.text}}"
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            },
+            "output": {
+                "conversationId": "{{toString(body.conversation.id)}}",
+                "messageId": null,
+                "content": "{{parameters.text}}",
+                "status": null,
+                "conversationStarted": true,
+                "cardId": "{{body.cardDocumentId}}"
+            }
+        }
+    }
+]

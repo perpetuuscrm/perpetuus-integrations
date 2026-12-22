@@ -1,0 +1,56 @@
+[
+    {
+        "name": "sendTo",
+        "type": "select",
+        "label": "Send to",
+        "required": true,
+        "default": "contact",
+        "options": [
+            {
+                "label": "A contact",
+                "value": "contact",
+                "nested": [
+                    {
+                        "name": "contactId",
+                        "type": "select",
+                        "label": "Contact",
+                        "options": "rpc://listContacts",
+                        "mode": "edit",
+                        "required": true,
+                        "help": "The message goes to the latest conversation of the contact in the channel. If there is none, a new conversation starts."
+                    },
+                    {
+                        "name": "channelId",
+                        "type": "select",
+                        "label": "WhatsApp channel",
+                        "options": "rpc://listChannels",
+                        "required": true
+                    }
+                ]
+            },
+            {
+                "label": "A conversation",
+                "value": "conversation",
+                "nested": [
+                    {
+                        "name": "conversationId",
+                        "type": "select",
+                        "label": "Conversation",
+                        "options": "rpc://listConversations",
+                        "mode": "edit",
+                        "required": true,
+                        "help": "Map the conversation ID, for example from Watch new messages, or switch off Map to pick an open conversation."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "text",
+        "type": "text",
+        "label": "Message",
+        "required": true,
+        "multiline": true,
+        "help": "On the official WhatsApp API, free text is only delivered within 24 hours of the contact's last message. After that, use Send a WhatsApp template."
+    }
+]

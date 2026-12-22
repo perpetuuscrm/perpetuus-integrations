@@ -1,0 +1,16 @@
+{
+    "url": "/contacts/{{parameters.contactId}}/linked-cards",
+    "method": "GET",
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{body.data}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'boardId', 'boardName', 'phaseName', 'updatedAt')}}",
+            "id": "{{item.documentId}}",
+            "boardId": "{{item.board.documentId}}",
+            "boardName": "{{item.board.name}}",
+            "phaseName": "{{item.currentPhase.name}}",
+            "updatedAt": "{{if(item.updatedAt, parseDate(item.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.updatedAt)}}"
+        }
+    }
+}

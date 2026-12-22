@@ -1,0 +1,8 @@
+{
+    "conversationId": "1234",
+    "messageId": "98766",
+    "content": "Olá, Maria! Segue a proposta.",
+    "status": "sent",
+    "conversationStarted": false,
+    "cardId": null
+}

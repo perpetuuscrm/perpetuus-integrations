@@ -1,0 +1,21 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": true,
+        "options": "rpc://listBoards"
+    },
+    {
+        "name": "from",
+        "type": "date",
+        "label": "From",
+        "help": "Leave empty to start 15 days ago."
+    },
+    {
+        "name": "to",
+        "type": "date",
+        "label": "To",
+        "help": "Leave empty to end today."
+    }
+]

@@ -1,0 +1,49 @@
+[
+    {
+        "url": "/quotes/{{parameters.quoteId}}/activate",
+        "method": "POST",
+        "body": {},
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            }
+        }
+    },
+    {
+        "url": "/quotes/{{parameters.quoteId}}",
+        "method": "GET",
+        "response": {
+            "output": {
+                "{{...}}": "{{omit(body, 'id', 'status', 'subtotal', 'discountValue', 'discountTotal', 'total', 'validUntil', 'cardId', 'cardTitle', 'contactId', 'contactName', 'createdAt', 'updatedAt')}}",
+                "id": "{{body.documentId}}",
+                "status": "{{body.quoteStatus}}",
+                "subtotal": "{{if(ifempty(body.subtotal, '') == '', null, body.subtotal * 1)}}",
+                "discountValue": "{{if(ifempty(body.discountValue, '') == '', null, body.discountValue * 1)}}",
+                "discountTotal": "{{if(ifempty(body.discountTotal, '') == '', null, body.discountTotal * 1)}}",
+                "total": "{{if(ifempty(body.total, '') == '', null, body.total * 1)}}",
+                "validUntil": "{{if(body.validUntil, parseDate(body.validUntil, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.validUntil)}}",
+                "cardId": "{{body.card.documentId}}",
+                "cardTitle": "{{body.card.title}}",
+                "contactId": "{{body.contact.documentId}}",
+                "contactName": "{{body.contact.name}}",
+                "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}",
+                "updatedAt": "{{if(body.updatedAt, parseDate(body.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.updatedAt)}}"
+            }
+        }
+    }
+]

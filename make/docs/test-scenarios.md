@@ -72,6 +72,13 @@ Then move the card back to *Proposal* and again to *Won* and run 1B-3: the card 
 | 1C-6 | **Watch message status updates** | Board empty (key with `chat:read`) | Runs with `delivered` / `read` for a sent message; a failed template (e.g. 131047) runs with `status` failed and `errorCause` / `errorFix` filled |
 | 1C-7 | **Watch new conversations** | Board empty (key with `chat:read`) | Runs when a new test contact starts a conversation, with `cardId` filled when the board creates a card |
 
+| 1C-8 | **Watch updated cards**, Changed field *Value* | Board *Make review* | Runs when scenario 4 changes the value, not when it changes the title |
+| 1C-9 | **Watch card field changes**, Field `origem` | Board *Make review* | Runs with `oldValue` and `newValue` |
+| 1C-10 | **Watch card tag changes** / **Watch card assignee changes** | Board *Make review* | Run with the added and removed items |
+| 1C-11 | **Watch updated contacts** / **Watch contact field changes**, Field `city` | none | Run when scenario 4 updates the contact |
+| 1C-12 | **Watch new tasks** / **Watch updated tasks** / **Watch completed tasks (instant)** | Board *Make review* | One run each; completing the task does not run *Watch updated tasks* |
+| 1C-13 | **Watch contacts entering a segment** / **leaving a segment** | A test segment by city | Run after **Atualizar agora** on the segment in Perpetuus |
+
 Creating the webhook must create a subscription in Perpetuus (**Settings → Webhooks**, origin
 *Make*); deleting the webhook in Make must remove it.
 
@@ -99,16 +106,43 @@ communication of the testing app only (never in the deployed production app).
 
 Keep scenario 3 with module 1 only for the review link (a 401 would stop the scenario).
 
+## Scenario 4: extended actions
+
+Key with `crm:write` and `chat:write`, on the contact (`{{2.id}}`) and card (`{{4.id}}`) of scenario 1.
+
+| Group | Modules | Expected |
+|-------|---------|----------|
+| Contacts | **Get a contact**, **Update a contact** (City), **Add a note to a contact**, **List activities of a contact**, **List cards of a contact**, **List contacts of a segment** | Only the city changes; the note is the first activity |
+| Cards | **Get a card**, **Update a card** (Value, Clear *Due date*, Custom fields `origem`), **Remove tags from a card**, **Add a comment to a card**, **List comments of a card** | The other fields and tags stay as they were |
+| Tasks | **Get a task**, **Update a task**, **Complete a task**, **Search tasks** | The task ends in the done status of the board |
+| Boards | **Search boards**, **Get the structure of a board**, **Get the report of a board**, **Create a tag** | Phases, custom fields and tags in the structure |
+| Quotes and products | **Create a product**, **Search products**, **Create a quote**, **Get a quote**, **Activate a quote**, **Search quotes**, **Download the PDF of a quote** (then Google Drive → Upload a file) | The PDF opens |
+| Conversations | **Send a WhatsApp message** (to a contact, then to a conversation), **Send a WhatsApp template** (with two variables), **Send a WhatsApp file**, **Add a note to a conversation**, **Update the status of a conversation**, **Get a conversation**, **Search conversations**, **List conversations of a contact**, **List messages of a conversation** | Use only a test phone number; the note does not reach it |
+
+At the end, on a fictitious card and contact created for this: **Delete a contact** fails with `[400]` while
+the contact has the card; **Delete a card** and then **Delete a contact** succeed with `deleted = true`.
+
+Points that only a run in Make can confirm:
+
+- a skipped last request returns its `condition.default` with the IML expressions evaluated (**Remove
+  tags from a card** when the card does not have the tag);
+- `toCollection` keeps the last value when a key is repeated (template variables, custom fields);
+- the `listCardFieldKeys` dropdown loads inside the **Custom fields** list of **Update a card**;
+- **Download the PDF of a quote** returns the file on success and the JSON error on a failure;
+- **Send a WhatsApp template** shows the message of `response.valid` when the template does not exist.
+
 ## RPCs
 
 In the Make web editor, test each RPC with the board of the test organization: `listBoards`,
 `listPhases` (*Lead (form)*, *Proposal*, *Won*), `listTags`, `listMembers`, `listCards` and
-`listContacts` (up to 300 items, three pages), and `listCardFields` (one field per type, the form
+`listContacts` (up to 300 items, three pages), `listTasks`, `listQuotes`, `listProducts`,
+`listSegments`, `listChannels`, `listTemplates` (with a channel), `listConversations`,
+`listCardFieldKeys`, and `listCardFields` (one field per type, the form
 field marked required).
 
 ## Checklist before requesting the review
 
-- [ ] Scenarios 1A, 1B-1…5, 2 and 3 ran on the same day as the request, with logs visible.
+- [ ] Scenarios 1A, 1B, 1C, 2, 3 and 4 ran on the same day as the request, with logs visible.
 - [ ] No real personal data in inputs, outputs or logs; the API key does not appear in any log.
 - [ ] Test-only modules and connections deleted from the app.
 - [ ] Scenario links and the API documentation link (https://docs.perpetuus.com.br/docs/api) in the review form.

@@ -1,0 +1,61 @@
+[
+    {
+        "condition": "{{if(parameters.boardId, true, false)}}",
+        "url": "/boards/{{parameters.boardId}}",
+        "method": "GET",
+        "response": {
+            "temp": {
+                "statuses": "{{ifempty(ifempty(body.data.taskStatuses, body.taskStatuses), emptyarray)}}"
+            }
+        }
+    },
+    {
+        "url": "/tasks/{{parameters.taskId}}",
+        "method": "PUT",
+        "body": {
+            "data": {
+                "taskStatus": "{{if(contains(temp.statuses, 'Concluído'), 'Concluído', if(contains(temp.statuses, 'Concluída'), 'Concluída', if(contains(temp.statuses, 'Concluido'), 'Concluido', if(contains(temp.statuses, 'Concluida'), 'Concluida', if(contains(temp.statuses, 'concluído'), 'concluído', if(contains(temp.statuses, 'concluída'), 'concluída', if(contains(temp.statuses, 'concluido'), 'concluido', if(contains(temp.statuses, 'concluida'), 'concluida', if(contains(temp.statuses, 'Finalizado'), 'Finalizado', if(contains(temp.statuses, 'Finalizada'), 'Finalizada', if(contains(temp.statuses, 'finalizado'), 'finalizado', if(contains(temp.statuses, 'finalizada'), 'finalizada', if(contains(temp.statuses, 'Encerrado'), 'Encerrado', if(contains(temp.statuses, 'Encerrada'), 'Encerrada', if(contains(temp.statuses, 'encerrado'), 'encerrado', if(contains(temp.statuses, 'encerrada'), 'encerrada', if(contains(temp.statuses, 'Feito'), 'Feito', if(contains(temp.statuses, 'Feita'), 'Feita', if(contains(temp.statuses, 'feito'), 'feito', if(contains(temp.statuses, 'feita'), 'feita', if(contains(temp.statuses, 'Completed'), 'Completed', if(contains(temp.statuses, 'completed'), 'completed', if(contains(temp.statuses, 'Complete'), 'Complete', if(contains(temp.statuses, 'complete'), 'complete', if(contains(temp.statuses, 'Done'), 'Done', if(contains(temp.statuses, 'done'), 'done', if(contains(temp.statuses, 'CONCLUÍDO'), 'CONCLUÍDO', if(contains(temp.statuses, 'CONCLUÍDA'), 'CONCLUÍDA', if(contains(temp.statuses, 'CONCLUIDO'), 'CONCLUIDO', if(contains(temp.statuses, 'CONCLUIDA'), 'CONCLUIDA', if(contains(temp.statuses, 'FINALIZADO'), 'FINALIZADO', if(contains(temp.statuses, 'FINALIZADA'), 'FINALIZADA', if(contains(temp.statuses, 'ENCERRADO'), 'ENCERRADO', if(contains(temp.statuses, 'ENCERRADA'), 'ENCERRADA', if(contains(temp.statuses, 'FEITO'), 'FEITO', if(contains(temp.statuses, 'FEITA'), 'FEITA', if(contains(temp.statuses, 'COMPLETED'), 'COMPLETED', if(contains(temp.statuses, 'COMPLETE'), 'COMPLETE', if(contains(temp.statuses, 'DONE'), 'DONE', 'completed')))))))))))))))))))))))))))))))))))))))}}"
+            }
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            }
+        }
+    },
+    {
+        "url": "/tasks/{{parameters.taskId}}",
+        "method": "GET",
+        "qs": {
+            "populate[card]": "true",
+            "populate[assignees]": "true"
+        },
+        "response": {
+            "output": {
+                "{{...}}": "{{omit(body, 'id', 'cardId', 'assigneeIds', 'dueDate', 'completedAt', 'createdAt', 'updatedAt')}}",
+                "id": "{{body.documentId}}",
+                "cardId": "{{body.card.documentId}}",
+                "assigneeIds": "{{map(body.assignees, 'documentId')}}",
+                "dueDate": "{{if(body.dueDate, parseDate(body.dueDate, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.dueDate)}}",
+                "completedAt": "{{if(body.completedAt, parseDate(body.completedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.completedAt)}}",
+                "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}",
+                "updatedAt": "{{if(body.updatedAt, parseDate(body.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.updatedAt)}}"
+            }
+        }
+    }
+]

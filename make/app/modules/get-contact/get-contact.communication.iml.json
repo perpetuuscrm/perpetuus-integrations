@@ -1,0 +1,13 @@
+{
+    "url": "/contacts/{{parameters.contactId}}",
+    "method": "GET",
+    "response": {
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'contactType', 'createdAt', 'updatedAt')}}",
+            "id": "{{body.documentId}}",
+            "contactType": "{{switch(body.contact_type, 'pessoa', 'person', 'empresa', 'company', 'person', 'person', 'company', 'company')}}",
+            "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}",
+            "updatedAt": "{{if(body.updatedAt, parseDate(body.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.updatedAt)}}"
+        }
+    }
+}

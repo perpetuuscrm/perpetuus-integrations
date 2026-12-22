@@ -1,0 +1,113 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": true,
+        "options": {
+            "store": "rpc://listBoards",
+            "nested": [
+                {
+                    "name": "cardId",
+                    "type": "select",
+                    "label": "Card",
+                    "options": "rpc://listCards",
+                    "mode": "edit",
+                    "required": true,
+                    "help": "Map the card ID from a previous module, or switch off Map to pick a recent card of the selected board."
+                },
+                {
+                    "name": "assigneeIds",
+                    "type": "select",
+                    "label": "Assignees",
+                    "options": "rpc://listMembers",
+                    "multiple": true,
+                    "help": "Replaces the current assignees. Leave empty to keep the current value."
+                },
+                {
+                    "name": "fields",
+                    "type": "array",
+                    "label": "Custom fields",
+                    "spec": [
+                        {
+                            "name": "key",
+                            "type": "select",
+                            "label": "Field",
+                            "options": "rpc://listCardFieldKeys",
+                            "mode": "edit",
+                            "required": true,
+                            "help": "The slug of the field. Switch off Map to pick it from the list."
+                        },
+                        {
+                            "name": "value",
+                            "type": "any",
+                            "label": "Value",
+                            "required": true
+                        }
+                    ],
+                    "help": "Only the fields you add here are changed. For fields that hold several values, map an array. Every item needs a value, so an empty input never erases what is saved."
+                }
+            ]
+        }
+    },
+    {
+        "name": "title",
+        "type": "text",
+        "label": "Title",
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "value",
+        "type": "number",
+        "label": "Value",
+        "help": "Deal value, for example `1500.50`. Leave empty to keep the current value."
+    },
+    {
+        "name": "dueDate",
+        "type": "date",
+        "label": "Due date",
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "description",
+        "type": "text",
+        "label": "Description",
+        "multiline": true,
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "contactId",
+        "type": "select",
+        "label": "Contact",
+        "options": "rpc://listContacts",
+        "mode": "edit",
+        "required": false,
+        "help": "Links another contact to the card. Leave empty to keep the current value."
+    },
+    {
+        "name": "clear",
+        "type": "select",
+        "label": "Clear fields",
+        "options": [
+            {
+                "label": "Assignees",
+                "value": "assignees"
+            },
+            {
+                "label": "Description",
+                "value": "description"
+            },
+            {
+                "label": "Due date",
+                "value": "dueDate"
+            },
+            {
+                "label": "Value",
+                "value": "value"
+            }
+        ],
+        "multiple": true,
+        "advanced": true,
+        "help": "Fields to empty. It wins over the values above."
+    }
+]

@@ -1,0 +1,25 @@
+{
+    "url": "/boards",
+    "method": "GET",
+    "qs": {
+        "filters[name][$containsi]": "{{ifempty(parameters.query, undefined)}}",
+        "sort": "name:asc",
+        "pagination[pageSize]": 100
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{body.data}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'createdAt', 'updatedAt')}}",
+            "id": "{{item.documentId}}",
+            "createdAt": "{{if(item.createdAt, parseDate(item.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.createdAt)}}",
+            "updatedAt": "{{if(item.updatedAt, parseDate(item.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.updatedAt)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "pagination[page]": "{{pagination.page}}"
+        },
+        "condition": "{{body.meta.pagination.page < body.meta.pagination.pageCount}}"
+    }
+}

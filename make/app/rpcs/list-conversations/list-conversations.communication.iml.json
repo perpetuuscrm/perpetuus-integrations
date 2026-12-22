@@ -1,0 +1,25 @@
+{
+    "url": "/chat/conversations-enriched",
+    "method": "GET",
+    "qs": {
+        "status": "open",
+        "page": 1
+    },
+    "response": {
+        "iterate": {
+            "container": "{{body.data}}",
+            "condition": "{{if(item.conversation.id, true, false)}}"
+        },
+        "limit": 300,
+        "output": {
+            "label": "{{ifempty(ifempty(item.conversation.contact.name, item.conversation.contact.phone_number), 'Contact')}} ({{item.conversation.id}})",
+            "value": "{{toString(item.conversation.id)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "page": "{{pagination.page}}"
+        },
+        "condition": "{{body.meta.hasMore == true}}"
+    }
+}

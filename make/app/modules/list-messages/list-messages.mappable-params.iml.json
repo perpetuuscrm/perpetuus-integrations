@@ -1,0 +1,18 @@
+[
+    {
+        "name": "conversationId",
+        "type": "select",
+        "label": "Conversation",
+        "options": "rpc://listConversations",
+        "mode": "edit",
+        "required": true,
+        "help": "Map the conversation ID, for example from Watch new messages, or switch off Map to pick an open conversation."
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of messages to return. Leave it empty to return up to 100."
+    }
+]

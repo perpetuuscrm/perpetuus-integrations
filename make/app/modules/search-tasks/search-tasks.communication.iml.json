@@ -1,0 +1,39 @@
+{
+    "url": "/tasks",
+    "method": "GET",
+    "qs": {
+        "filters[name][$containsi]": "{{ifempty(parameters.query, undefined)}}",
+        "filters[board][documentId]": "{{ifempty(parameters.boardId, undefined)}}",
+        "filters[card][documentId][$eq]": "{{ifempty(parameters.cardId, undefined)}}",
+        "filters[assignees][documentId][$eq]": "{{ifempty(parameters.assigneeId, undefined)}}",
+        "filters[taskStatus][$eq]": "{{ifempty(parameters.status, undefined)}}",
+        "filters[priority][$eq]": "{{ifempty(parameters.priority, undefined)}}",
+        "filters[dueDate][$gte]": "{{if(parameters.dueAfter, formatDate(parameters.dueAfter, 'YYYY-MM-DDTHH:mm:ss.SSS[Z]', 'UTC'), undefined)}}",
+        "filters[dueDate][$lte]": "{{if(parameters.dueBefore, formatDate(parameters.dueBefore, 'YYYY-MM-DDTHH:mm:ss.SSS[Z]', 'UTC'), undefined)}}",
+        "sort[0]": "dueDate:asc",
+        "sort[1]": "id:asc",
+        "limit": 100,
+        "populate[card]": "true",
+        "populate[assignees]": "true"
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{ifempty(body.data, body)}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'cardId', 'assigneeIds', 'dueDate', 'completedAt', 'createdAt', 'updatedAt')}}",
+            "id": "{{item.documentId}}",
+            "cardId": "{{item.card.documentId}}",
+            "assigneeIds": "{{map(item.assignees, 'documentId')}}",
+            "dueDate": "{{if(item.dueDate, parseDate(item.dueDate, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.dueDate)}}",
+            "completedAt": "{{if(item.completedAt, parseDate(item.completedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.completedAt)}}",
+            "createdAt": "{{if(item.createdAt, parseDate(item.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.createdAt)}}",
+            "updatedAt": "{{if(item.updatedAt, parseDate(item.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.updatedAt)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "offset": "{{(pagination.page - 1) * 100}}"
+        },
+        "condition": "{{length(ifempty(body.data, body)) == 100}}"
+    }
+}

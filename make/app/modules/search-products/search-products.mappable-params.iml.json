@@ -1,0 +1,14 @@
+[
+    {
+        "name": "query",
+        "type": "text",
+        "label": "Name or code contains"
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of products to return. Leave it empty to return up to 100."
+    }
+]

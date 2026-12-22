@@ -1,0 +1,21 @@
+{
+    "url": "/boards/{{parameters.boardId}}/report",
+    "method": "GET",
+    "qs": {
+        "from": "{{if(parameters.from, formatDate(parameters.from, 'YYYY-MM-DDTHH:mm:ss.SSS[Z]', 'UTC'), undefined)}}",
+        "to": "{{if(parameters.to, formatDate(parameters.to, 'YYYY-MM-DDTHH:mm:ss.SSS[Z]', 'UTC'), undefined)}}"
+    },
+    "response": {
+        "output": {
+            "boardId": "{{body.boardId}}",
+            "boardName": "{{body.boardName}}",
+            "currency": "{{body.currency}}",
+            "dateRange": "{{body.dateRange}}",
+            "summary": "{{body.summary}}",
+            "phases": "{{body.phases}}",
+            "assignees": "{{body.assignees}}",
+            "tags": "{{body.tags}}",
+            "createdByDay": "{{body.createdByDay}}"
+        }
+    }
+}

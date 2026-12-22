@@ -1,0 +1,20 @@
+{
+    "url": "/tasks/{{parameters.taskId}}",
+    "method": "GET",
+    "qs": {
+        "populate[card]": "true",
+        "populate[assignees]": "true"
+    },
+    "response": {
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'cardId', 'assigneeIds', 'dueDate', 'completedAt', 'createdAt', 'updatedAt')}}",
+            "id": "{{body.documentId}}",
+            "cardId": "{{body.card.documentId}}",
+            "assigneeIds": "{{map(body.assignees, 'documentId')}}",
+            "dueDate": "{{if(body.dueDate, parseDate(body.dueDate, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.dueDate)}}",
+            "completedAt": "{{if(body.completedAt, parseDate(body.completedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.completedAt)}}",
+            "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}",
+            "updatedAt": "{{if(body.updatedAt, parseDate(body.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.updatedAt)}}"
+        }
+    }
+}

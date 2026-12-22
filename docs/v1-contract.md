@@ -7,7 +7,7 @@ a divergência entra aqui primeiro.
 
 - Versão do contrato: **v1** (2026-11-16)
 - API: Perpetuus REST (Strapi 5), OpenAPI em `perpetuus-docs/public/openapi.json` do monorepo
-- Implementação de referência: [`n8n/`](../n8n/); Zapier em [`zapier/`](../zapier/); Make em [`make/`](../make/)
+- Implementação de referência: node do n8n, no repositório [`n8n-nodes-perpetuus`](https://github.com/perpetuuscrm/n8n-nodes-perpetuus); Zapier em [`zapier/`](../zapier/); Make em [`make/`](../make/)
 
 ## Sumário
 
@@ -21,6 +21,7 @@ a divergência entra aqui primeiro.
 8. [Listas dinâmicas (dropdowns)](#8-listas-dinâmicas-dropdowns)
 9. [Lacunas da API](#9-lacunas-da-api)
 10. [Fora da v1](#10-fora-da-v1)
+11. [Operações ampliadas](#11-operações-ampliadas-dezembro-de-2026)
 
 ---
 
@@ -76,10 +77,13 @@ Escopos usados na v1:
 
 | Escopo | Operações |
 |--------|-----------|
-| `crm:read` | Todos os gatilhos, todas as buscas e todos os dropdowns |
-| `crm:write` | Todas as ações (inclui `crm:read`) |
+| `crm:read` | Gatilhos, buscas e dropdowns de CRM |
+| `crm:write` | Ações de CRM (inclui `crm:read`) |
+| `chat:read` | Gatilhos, buscas e dropdowns de conversa e WhatsApp |
+| `chat:write` | Enviar mensagem, template e arquivo, anotar e mudar o status de conversas (inclui `chat:read`) |
 
-Recomendação ao usuário: criar a chave com `crm:write` (que já inclui leitura).
+Recomendação ao usuário: criar a chave com `crm:write` e `chat:write` (cada um já inclui a leitura).
+Quem não usa WhatsApp pode ficar só com `crm:write`.
 
 ---
 
@@ -121,7 +125,7 @@ repetir a escrita e duplicar card, tarefa ou contato. 4xx não é repetido.
 | 400 | Validação (campo obrigatório da fase de entrada, CPF/CNPJ inválido, tag inexistente, opção de select inválida) | `Perpetuus rejected the request: <error.message>` + `error.details` como descrição |
 | 401 | Chave ausente, inválida, expirada ou revogada | `Invalid or expired Perpetuus API key. Create a new key in Settings → API Tokens e MCP and update the credential.` |
 | 402 | Limite de contatos do plano (só no upsert que cria) | `Your Perpetuus plan contact limit was reached: <error.message>` |
-| 403 com `PAT sem escopo X` | Falta escopo na chave | `The Perpetuus API key is missing the "X" scope. Create a key with the crm:write scope (it includes crm:read).` |
+| 403 com `PAT sem escopo X` | Falta escopo na chave | `The Perpetuus API key is missing the "X" scope. Create a key with the crm:write scope (it includes crm:read).` (para escopos `chat:*`, a frase cita `chat:write` e `chat:read`) |
 | 403 outro | Papel do usuário não permite, board sem acesso, contato fora da carteira (`CONTACT_OUT_OF_SCOPE`) | `Perpetuus denied access: <error.message>` |
 | 404 | Board, card, contato ou fase não existe na organização | `Not found in Perpetuus: <error.message>` |
 | 429 | Limite estourado após as tentativas | `Perpetuus rate limit reached (120 requests/min per key). Try again in N seconds.` |
@@ -367,7 +371,8 @@ operador só vê as tarefas em que é responsável.
 
 Desde o PRD-010 (webhooks de saída v1) a API entrega eventos assinados. Os gatilhos de card,
 fase e contato ganharam versões **instantâneas** nas três plataformas, com o polling mantido
-para quem já usa e onde a plataforma precisa (n8n sem URL pública, Task Completed):
+para quem já usa e onde a plataforma precisa (n8n sem URL pública). Os gatilhos de alteração,
+tarefa e segmento estão na [5.12](#512-alterações-tarefas-e-segmentos):
 
 | Gatilho | Eventos da API | Entrada | Filtro no conector |
 |---------|----------------|---------|--------------------|
@@ -403,10 +408,10 @@ Notas por plataforma:
 - **n8n**: `Perpetuus Trigger` v2 (padrão dos nodes novos) é webhook (`webhookMethods`
   `checkExists`/`create`/`delete`; id e secret em `getWorkflowStaticData('node')`). Nodes
   criados antes continuam na v1 (polling, sem mudança). O polling segue como node próprio,
-  `Perpetuus Polling Trigger`, para Task Completed e para n8n que a API não alcança por HTTPS.
+  `Perpetuus Polling Trigger`, para n8n que a API não alcança por HTTPS.
 - **Zapier**: REST Hooks em chaves novas (`newCardInstant`, `cardEnteredPhaseInstant`,
   `newContactInstant`, `newMessage`, `messageStatusUpdated`, `conversationCreated`), porque trocar polling → hook numa chave existente quebra os
-  Zaps. As chaves de polling (`newCard`, `cardEnteredPhase`, `newContact`) ficam ocultas e
+  Zaps. As chaves de polling (`newCard`, `cardEnteredPhase`, `newContact`, `taskCompleted`) ficam ocultas e
   continuam funcionando. `performList` usa os registros reais mais recentes (as mesmas rotas do
   polling) e, sem registros, `GET /webhook-subscriptions/samples?event=…`; New Message usa só os
   samples; Message Status Updated e New Conversation também (não há polling para eles).
@@ -561,6 +566,55 @@ veio de um anúncio de clique para o WhatsApp.
 | `trackingSourceType` | string \| null | `tracking.sourceType` |
 | `trackingSourceUrl` | string \| null | `tracking.sourceUrl` |
 | `trackingCtwaClid` | string \| null | `tracking.ctwaClid` |
+
+### 5.12 Alterações, tarefas e segmentos
+
+Só webhook, escopo `crm:read`, todas as entradas opcionais. `make/scripts/validate.mjs` lê a tabela
+abaixo e confere cada módulo do Make.
+
+| Gatilho | Make | Evento | Entrada | Saída |
+|---------|------|--------|---------|-------|
+| `cardUpdated` | `watchUpdatedCards` | `card.updated` | `boardId`, `changedFields` | Card + `changedFields` |
+| `cardFieldUpdated` | `watchCardFieldChanges` | `card.field_updated` | `boardId`, `fieldSlug` | Card + `fieldSlug`, `fieldSource`, `oldValue`, `newValue` |
+| `cardTagsChanged` | `watchCardTagChanges` | `card.tags_changed` | `boardId` | Card + `addedTagIds`, `addedTagNames`, `removedTagIds`, `removedTagNames` |
+| `cardAssigneeChanged` | `watchCardAssigneeChanges` | `card.assignee_changed` | `boardId` | Card + `addedAssigneeIds`, `addedAssigneeEmails`, `removedAssigneeIds`, `removedAssigneeEmails` |
+| `contactUpdated` | `watchUpdatedContacts` | `contact.updated` | nenhuma | Contact + `changedFields`, `changes` |
+| `contactFieldUpdated` | `watchContactFieldChanges` | `contact.field_updated` | `fieldSlug` | Contact + `fieldSlug`, `fieldSource`, `oldValue`, `newValue` |
+| `taskCreated` | `watchNewTasks` | `task.created` | `boardId` | Task + `boardId` |
+| `taskUpdated` | `watchUpdatedTasks` | `task.updated` | `boardId`, `changedFields` | Task + `boardId`, `changedFields` |
+| `taskCompleted` | `watchCompletedTasksInstant` | `task.completed` | `boardId` | Task + `boardId` |
+| `contactEnteredSegment` | `watchContactsEnteringSegment` | `segment.contact_entered` | `segmentId` | Contact + `segmentId`, `segmentName` |
+| `contactLeftSegment` | `watchContactsLeavingSegment` | `segment.contact_left` | `segmentId` | Contact + `segmentId`, `segmentName` |
+
+Regras comuns:
+
+- `eventId` = `webhookEventId` = `id` do envelope, porque o mesmo registro muda muitas vezes;
+  `eventAt` = `timestamp` do envelope. Reentregas mantêm o `id`.
+- `boardId` vai na inscrição. Contato e segmento são da organização e não aceitam board. A tarefa
+  sem board só chega quando `boardId` está vazio.
+- `changedFields` (entrada) passa quando **ao menos um** dos campos escolhidos mudou. Card: `title`,
+  `description`, `value`, `dueDate`, `currentPhase`, `contact`, `assignees`, `tags`. Tarefa: `name`,
+  `description`, `dueDate`, `type`, `priority`, `taskStatus`, `recurrence`, `card`, `assignees`. No
+  Make a entrada é `changedField`, com um único campo.
+- `fieldSlug` compara o slug exato. No card: campos personalizados, `title`, `description` e
+  `dueDate`. No contato: campos nativos e personalizados.
+- `oldValue`/`newValue` saem no tipo original; `0` e `false` são preservados e vazio é `null`.
+- No Zapier, `taskCompleted` instantâneo usa a chave `taskCompletedInstant`, e o registro também sai
+  em `cardId`/`contactId`/`taskId` (`id` = `eventId`).
+
+Comportamento da API:
+
+- Mover um card gera `card.phase_changed` e `card.updated`. Concluir uma tarefa gera só
+  `task.completed`, também quando ela foi reaberta e concluída de novo.
+- Campo personalizado do card sai só em `card.field_updated`, inclusive na criação do card, com
+  `oldValue` nulo.
+- **Loop:** regravar o mesmo valor não gera evento. Um fluxo que grava um valor sempre diferente no
+  mesmo registro dispara a si mesmo; o filtro por campo evita isso.
+- Mudar o título de um card gera `card.field_updated` com `title` e, quando o formulário tem o campo
+  `name`, outro com `name`. O responsável trocado pela sincronização com o dono do contato não gera evento.
+- Segmentos são recalculados a cada 15 minutos quando uma automação ativa usa o segmento e em até
+  6 horas nos demais, ou pelo botão de atualizar. O primeiro cálculo e a mudança dos filtros geram um
+  evento por contato.
 
 ---
 
@@ -759,6 +813,14 @@ dígito o módulo não chama a API e devolve zero resultados, em vez de listar t
 | Cards do board | `GET /boards/{boardId}/cards?filters[title][$containsi]=<q>&sort=updatedAt:desc&pagination[pageSize]=50&stats=false` | `documentId` / `title` |
 | Contatos | `GET /contacts?quickSearch=<q>&sort=updatedAt:desc&pagination[pageSize]=50` | `documentId` / `name (email)` |
 | Membros do board | `GET /boards/{boardId}/members` | `members[].documentId` / nome ou e-mail |
+| Status de tarefa | `GET /boards/{boardId}` | `taskStatuses[]` (texto livre) |
+| Tarefas abertas | `GET /tasks?filters[completedAt][$null]=true` (+ board) | `documentId` / `name` |
+| Canais de WhatsApp | `GET /chat-channels?channelKind=conversational`, só `channelType = whatsapp` com inbox | `chatwootInboxId` / `name` |
+| Templates do canal | `GET /chat-channels/{documentId}/templates`, só `APPROVED`/`ACTIVE` | `nome\|idioma` (no Make, o `id` do template) / nome, idioma e texto |
+| Conversas abertas | `GET /chat/conversations-enriched?status=open` | `conversation.id` / contato |
+| Orçamentos | `GET /quotes?sort=createdAt:desc` | `documentId` / número e card |
+| Produtos | `GET /products?filters[active]=true&sort=name:asc` | `documentId` / `name (sku)` |
+| Segmentos | `GET /segments?sort=name:asc` | `documentId` / `name` |
 
 A estrutura vem em `{ data: { board, phases, tags } }` (ou sem o envelope `data`).
 
@@ -783,11 +845,11 @@ nenhuma rota foi inventada.
 
 | # | Lacuna | Contorno na v1 | Proposta para o backend |
 |---|--------|----------------|-------------------------|
-| 1 | ~~Sem webhooks/REST Hooks para gatilhos instantâneos~~ **Resolvida (PRD-010, 20/11/2026)** | Gatilhos instantâneos (seção 5.7); polling mantido como alternativa | Falta `task.completed` como evento de webhook (Task Completed segue em polling) |
+| 1 | ~~Sem webhooks/REST Hooks para gatilhos instantâneos~~ **Resolvida (PRD-010, 20/11/2026)** | Gatilhos instantâneos (seção 5.7); polling mantido como alternativa | `task.completed` virou evento em dezembro de 2026 (seção 5.12) |
 | 2 | Sem histórico de movimentação consultável | `currentPhaseEnteredAt` como cursor; perde fases intermediárias entre ciclos | `GET /boards/{boardId}/card-movements?since=&phaseId=` lendo `movementHistory` (from, to, movedAt, movedBy) com paginação |
-| 3 | `completedAt` só é carimbado na primeira conclusão; reabrir não limpa | Uma tarefa reaberta e concluída de novo não dispara | Limpar `completedAt` ao sair de status concluído e carimbar de novo ao concluir |
+| 3 | `completedAt` só é carimbado na primeira conclusão; reabrir não limpa | No polling, uma tarefa reaberta e concluída de novo não dispara; no gatilho instantâneo (5.12) dispara | Limpar `completedAt` ao sair de status concluído e carimbar de novo ao concluir |
 | 4 | `GET /tasks` devolve array puro com `limit`/`offset`, sem `meta.pagination` e sem teto de `limit` | Conector pagina por `offset` e para na página curta | Padronizar `{ data, meta.pagination }` com `pageSize` ≤ 100, como cards e contatos |
-| 5 | `task.board` é privado; a tarefa sem card não informa o board | `boardId` fora da saída de Task | Expor `board { documentId, name }` no `find`/`findOne` de tarefas |
+| 5 | `task.board` é privado; a tarefa sem card não informa o board | `boardId` fora da saída de Task (nos gatilhos da 5.12 ele vem) | Expor `board { documentId, name }` no `find`/`findOne` de tarefas |
 | 6 | Busca de contato por telefone sem normalização | `quickSearch` com dígitos (seção 7.1) | `GET /contacts/lookup?email=&phone=` usando o mesmo `findUpsertMatch` do upsert (sem criar nada) |
 | 7 | `tags` no `PUT` do card substitui a lista | Ler, mesclar e gravar (janela de corrida) | `POST /boards/{boardId}/cards/{cardId}/tags` com `{ add: [...], remove: [...] }` |
 | 8 | Card sempre nasce na fase inicial | Criar e mover (duas chamadas) | Aceitar `data.currentPhase` no `POST /boards/{boardId}/cards`, validando os obrigatórios das fases anteriores |
@@ -800,7 +862,118 @@ nenhuma rota foi inventada.
 
 ## 10. Fora da v1
 
-- Enviar WhatsApp ou e-mail, campanhas, conversas.
-- Qualquer exclusão (`DELETE`).
-- Atualizar card (campos/valor/responsáveis) além de mover fase e adicionar tags.
-- Task Completed instantâneo (a API ainda não emite `task.completed` nos webhooks).
+- E-mail e campanhas.
+- Excluir qualquer coisa além de card e contato (11.1), porque os conectores também são usados por
+  agentes de IA. A chamada livre
+  de API do n8n e do Zapier recusa `DELETE`; a do Make aceita, porque o Make exige o módulo universal.
+- Criar ou alterar templates do WhatsApp, canais, boards, fases e campos.
+
+---
+
+## 11. Operações ampliadas (dezembro de 2026)
+
+Vale tudo das seções 1 a 3. Entradas marcadas com * são obrigatórias. As saídas `Contact`, `Card` e
+`Task` são as da seção 4; as novas estão na 11.2. `make/scripts/validate.mjs` lê a tabela 11.1 e
+confere as entradas de cada módulo do Make.
+
+### 11.1 Operações
+
+| Operação | n8n | Make | Entrada | Rota | Saída |
+|----------|-----|------|---------|------|-------|
+| `getContact` | contact: get | `getContact` | `contactId`* | `GET /contacts/{id}` | Contact |
+| `updateContact` | contact: update | `updateContact` | `contactId`*, `name`, `email`, `phone`, `contactType`, `cpf`, `cnpj`, `address`, `city`, `state`, `country`, `postalCode`, `ownerId`, `customFields` | `PUT /contacts/{id}` + `GET` | Contact |
+| `addContactNote` | contact: addNote | `addContactNote` | `contactId`*, `note`* (até 5000 caracteres) | `POST /contact-activities/note` | Activity |
+| `findContactActivities` | contact: getActivities | `listContactActivities` | `contactId`* | `GET /contact-activities?contactId=` | Activity[] |
+| `findContactCards` | contact: getCards | `listContactCards` | `contactId`* | `GET /contacts/{id}/linked-cards` | LinkedCard[] |
+| `getCard` | card: get | `getCard` | `boardId`*, `cardId`* | `GET /boards/{boardId}/cards/{cardId}` | Card |
+| `updateCard` | card: update | `updateCard` | `boardId`*, `cardId`*, `title`, `value`, `dueDate`, `description`, `contactId`, `assigneeIds`, `clear`, `fields` | `PUT` do card + `GET` | Card |
+| `removeCardTags` | card: removeTags | `removeCardTags` | `boardId`*, `cardId`*, `tagIds`* | `GET` das tags + `PUT` + `GET` | Card |
+| `addCardComment` | card: addComment | `addCardComment` | `boardId`, `cardId`*, `content`* | `POST /comments` | Comment |
+| `findCardComments` | card: getComments | `listCardComments` | `boardId`, `cardId`*, `includeSystem` | `GET /comments` | Comment[] |
+| `getTask` | task: get | `getTask` | `taskId`* | `GET /tasks/{id}` | Task |
+| `findTask` | task: search | `searchTasks` | `query`, `boardId`, `cardId`, `assigneeId`, `status`, `priority`, `dueAfter`, `dueBefore` | `GET /tasks` | Task[] |
+| `updateTask` | task: update | `updateTask` | `taskId`*, `name`, `description`, `dueDate`, `type`, `priority`, `boardId`, `status`, `assigneeIds` | `PUT /tasks/{id}` | Task |
+| `completeTask` | task: complete | `completeTask` | `taskId`*, `boardId` | `PUT /tasks/{id}` com o status de conclusão do board | Task |
+| `sendMessage` | conversation: sendMessage | `sendMessage` | `contactId` + `channelId` ou `conversationId`, `text`* | ver 11.3 | SentMessage |
+| `sendTemplate` | conversation: sendTemplate | `sendTemplate` | `contactId` + `channelId` ou `conversationId`, `template`*, `variables`, `mediaUrl` | ver 11.3 | SentMessage |
+| `sendFile` | conversation: sendFile | `sendFile` | `conversationId`*, `file`*, `fileName`, `caption` | `POST /chat/conversations/{id}/messages/attachments` | Message |
+| `addConversationNote` | conversation: addNote | `addConversationNote` | `conversationId`*, `note`* | `POST /chat/conversations/{id}/messages` com `private: true` | Message |
+| `updateConversationStatus` | conversation: updateStatus | `updateConversationStatus` | `conversationId`*, `status`* | `POST /chat/conversations/{id}/status` + `GET` | Conversation |
+| `getConversation` | conversation: get | `getConversation` | `conversationId`* | `GET /chat/conversations/{id}` | Conversation |
+| `findConversation` | conversation: getMany | `searchConversations` | `status`, `channelId` | `GET /chat/conversations-enriched` | Conversation[] |
+| `findContactConversations` | conversation: getMany | `listContactConversations` | `contactId`* | `GET /chat/contacts/{id}/conversations` | Conversation[] |
+| `findMessages` | conversation: getMessages | `listMessages` | `conversationId`* | `GET /chat/conversations/{id}/messages` (volta no tempo com `before`) | Message[] |
+| `createQuote` | quote: create | `createQuote` | `boardId`, `cardId`, `contactId`, `items`*, `discountType`, `discountValue`, `validUntil`, `notes`, `updateCardValue` | `POST /quotes` + `GET` | Quote |
+| `activateQuote` | quote: activate | `activateQuote` | `quoteId`* | `POST /quotes/{id}/activate` + `GET` | Quote |
+| `getQuote` | quote: get | `getQuote` | `quoteId`* | `GET /quotes/{id}` | Quote |
+| `findQuote` | quote: getMany | `searchQuotes` | `boardId`, `cardId`, `contactId`, `status` | `GET /quotes` | Quote[] |
+| `downloadQuotePdf` | quote: downloadPdf | `downloadQuotePdf` | `quoteId`* | `GET /quotes/{id}/pdf` | arquivo |
+| `createProduct` | product: create | `createProduct` | `name`*, `sku`*, `price`*, `salePrice`, `type`, `billingType`, `description` | `POST /products` | Product |
+| `findProduct` | product: search | `searchProducts` | `query` | `GET /products` | Product[] |
+| `findBoard` | board: getMany | `searchBoards` | `query` | `GET /boards` | Board[] |
+| `getBoardStructure` | board: getStructure | `getBoardStructure` | `boardId`* | `GET /boards/{boardId}/structure` | BoardStructure |
+| `getBoardReport` | board: getReport | `getBoardReport` | `boardId`*, `from`, `to` | `GET /boards/{boardId}/report` (padrão: últimos 15 dias) | relatório da API |
+| `createTag` | board: createTag | `createTag` | `boardId`*, `name`*, `color` | `POST /boards/{boardId}/tags` | Tag |
+| `findSegmentContacts` | segment: getContacts | `listSegmentContacts` | `segmentId`* | `POST /segments/{id}/resolve` | Contact[] |
+| `deleteCard` | card: delete | `deleteCard` | `boardId`*, `cardId`* | `DELETE /boards/{boardId}/cards/{cardId}` | Deleted |
+| `deleteContact` | contact: delete | `deleteContact` | `contactId`* | `DELETE /contacts/{id}` | Deleted |
+| `apiRequest` | api: request | `makeApiCall` | método, caminho, query e corpo | qualquer rota da API pública | resposta da API |
+
+No Zapier as operações `get…` de tarefa, conversa e orçamento são cobertas pelas buscas, e o PDF do
+orçamento vem no campo `pdf` da saída de Quote.
+
+### 11.2 Saídas novas
+
+| Objeto | Campos |
+|--------|--------|
+| Activity | `id`, `contactId`, `type`, `description`, `actorName`, `actorEmail`, `performedAt` |
+| LinkedCard | `id`, `title`, `boardId` (nulo sem acesso ao board), `boardName`, `phaseName`, `hasFullAccess`, `updatedAt` |
+| Comment | `id`, `cardId`, `content`, `type` (`user` ou `system`), `authorName`, `authorEmail`, `createdAt` |
+| Conversation | `id` (número), `status`, `channelId`, `unreadCount`, `contactName`, `contactEmail`, `contactPhone`, `cardId`, `cardTitle`, `boardId`, `lastActivityAt`, `createdAt` |
+| Message | `id`, `conversationId`, `content`, `direction` (`incoming`, `outgoing`, `activity`), `private`, `status`, `senderName`, `attachments[]`, `createdAt` |
+| SentMessage | `conversationId`, `messageId`, `content`, `status`, `conversationStarted`, `cardId` |
+| Quote | `id`, `number`, `status`, `items[]`, `subtotal`, `discountType`, `discountValue`, `discountTotal`, `total`, `currency`, `validUntil`, `notes`, `cardId`, `cardTitle`, `contactId`, `contactName`, `createdAt`, `updatedAt` |
+| Product | `id`, `name`, `sku`, `description`, `type`, `billingType`, `price`, `salePrice`, `currency`, `active`, `categoryNames[]` |
+| Board | `id`, `name`, `description`, `createdAt`, `updatedAt` |
+| BoardStructure | `id`, `phases[]`, `fields[]`, `tags[]` |
+| Tag | `id`, `name`, `slug`, `color`, `boardId` |
+| Deleted | `id`, `deleted` (sempre `true`; recusa da API vira erro) |
+
+No Make, como nas operações da seção 4, a saída é o registro inteiro da API com esses campos por
+cima; dentro de listas (`items`, `attachments`, `phases`…) ficam os nomes da API.
+
+### 11.3 Envio de WhatsApp
+
+1. **Destino.** Com `conversationId`, a mensagem vai para essa conversa. Com `contactId` e
+   `channelId`, o conector usa a conversa mais recente do contato no canal
+   (`GET /chat/contacts/{contactId}/conversations`) e, se não houver, inicia uma com
+   `POST /chat/conversations/start` (`conversationStarted = true`, `messageId` vazio).
+2. **Texto livre** (`sendMessage`) só é entregue no WhatsApp oficial até 24 horas depois da última
+   mensagem do contato. Fora disso, usar `sendTemplate`.
+3. **Template** (`sendTemplate`): `content` com o texto já preenchido e `template_params` com
+   `name`, `language`, `category` e `processed_params.body` (variável → valor). Cabeçalho de imagem
+   ou vídeo exige `mediaUrl` pública em HTTPS; templates locais (WhatsApp Light) já têm a mídia.
+   Template com cabeçalho de documento ou localização, ou com variável no cabeçalho ou em botão, é
+   recusado com erro antes do envio.
+4. **Arquivo** (`sendFile`): `multipart/form-data`, campo `attachments` e legenda em `content`, até
+   50 MB, só em conversa que já existe.
+5. **Sem repetição.** Erro 5xx ou timeout no envio não é repetido, para o contato não receber a
+   mensagem duas vezes.
+
+### 11.4 Notas
+
+- **Atualizações** mandam só o que foi preenchido. Para esvaziar um campo do card existe `clear`
+  (`value`, `dueDate`, `description`, `assignees`). Campo personalizado vazio é descartado no n8n e no
+  Zapier e recusado no Make.
+- **Exclusão** de card e contato é definitiva, e a tela de cada plataforma avisa. A API recusa contato
+  com card vinculado (400, `CONTACT_HAS_LINKED_CARDS`): exclua os cards antes. Sem ID, o conector para
+  antes de chamar a API, e a chamada não é repetida em erro 5xx.
+- **Contatos de um segmento** vêm só com `id`, `name`, `email`, `phone` e `whatsappUserId`; os outros
+  campos saem vazios. Para o contato completo, usar `getContact`.
+- **Orçamento**: no n8n e no Zapier, nome, SKU e preço do item vêm do produto quando ficam vazios. O
+  Make não consegue fazer isso por item, então `name` e `unitPrice` são obrigatórios lá. Ativar um
+  orçamento volta para rascunho os outros orçamentos ativos do mesmo card.
+- **Variáveis de template no Make**: lista de pares nome/valor. O texto registrado na conversa é
+  preenchido até 10 variáveis; a mensagem entregue usa todas.
+- **Campos personalizados no Make** (`updateCard`): só pela lista `fields` (slug e valor), para um
+  campo vazio nunca apagar o que está no card.

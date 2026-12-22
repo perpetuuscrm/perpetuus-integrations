@@ -1,0 +1,20 @@
+{
+    "url": "/contact-activities",
+    "method": "GET",
+    "qs": {
+        "contactId": "{{parameters.contactId}}"
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{body.data}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'contactId', 'type', 'actorName', 'actorEmail', 'performedAt')}}",
+            "id": "{{item.documentId}}",
+            "contactId": "{{ifempty(item.contact.documentId, parameters.contactId)}}",
+            "type": "{{item.activityType}}",
+            "actorName": "{{ifempty(item.actor.user.name, item.actor.user.username)}}",
+            "actorEmail": "{{item.actor.user.email}}",
+            "performedAt": "{{if(item.performedAt, parseDate(item.performedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), item.performedAt)}}"
+        }
+    }
+}

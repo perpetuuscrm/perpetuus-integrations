@@ -1,0 +1,105 @@
+[
+    {
+        "name": "taskId",
+        "type": "select",
+        "label": "Task",
+        "options": "rpc://listTasks",
+        "mode": "edit",
+        "required": true,
+        "help": "Map the task ID from a previous module, or switch off Map to pick an open task."
+    },
+    {
+        "name": "name",
+        "type": "text",
+        "label": "Name",
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "description",
+        "type": "text",
+        "label": "Description",
+        "multiline": true,
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "dueDate",
+        "type": "date",
+        "label": "Due date",
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "type",
+        "type": "select",
+        "label": "Type",
+        "options": [
+            {
+                "label": "Reminder",
+                "value": "reminder"
+            },
+            {
+                "label": "Follow-up",
+                "value": "follow-up"
+            },
+            {
+                "label": "Action",
+                "value": "action"
+            },
+            {
+                "label": "Other",
+                "value": "other"
+            }
+        ],
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "priority",
+        "type": "select",
+        "label": "Priority",
+        "options": [
+            {
+                "label": "Low",
+                "value": "low"
+            },
+            {
+                "label": "Medium",
+                "value": "medium"
+            },
+            {
+                "label": "High",
+                "value": "high"
+            },
+            {
+                "label": "Urgent",
+                "value": "urgent"
+            }
+        ],
+        "help": "Leave empty to keep the current value."
+    },
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": {
+            "store": "rpc://listBoards",
+            "nested": [
+                {
+                    "name": "status",
+                    "type": "select",
+                    "label": "Status",
+                    "options": "rpc://listTaskStatuses",
+                    "help": "A task status configured on the board. Leave empty to keep the current value."
+                },
+                {
+                    "name": "assigneeIds",
+                    "type": "select",
+                    "label": "Assignees",
+                    "options": "rpc://listMembers",
+                    "multiple": true,
+                    "help": "Replaces the current assignees. Leave empty to keep the current value."
+                }
+            ]
+        },
+        "help": "Only used to load the statuses and members below. It does not move the task."
+    }
+]
