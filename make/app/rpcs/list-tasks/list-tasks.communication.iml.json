@@ -1,0 +1,23 @@
+{
+    "url": "/tasks",
+    "method": "GET",
+    "qs": {
+        "filters[completedAt][$null]": "true",
+        "sort": "dueDate:asc",
+        "limit": 100
+    },
+    "response": {
+        "iterate": "{{ifempty(body.data, body)}}",
+        "limit": 300,
+        "output": {
+            "label": "{{item.name}}{{if(item.card.title, ' (' + item.card.title + ')', '')}}",
+            "value": "{{item.documentId}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "offset": "{{(pagination.page - 1) * 100}}"
+        },
+        "condition": "{{length(ifempty(body.data, body)) == 100}}"
+    }
+}

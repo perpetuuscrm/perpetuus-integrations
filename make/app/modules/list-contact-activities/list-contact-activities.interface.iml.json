@@ -1,0 +1,37 @@
+[
+    {
+        "name": "id",
+        "label": "Activity ID",
+        "type": "text"
+    },
+    {
+        "name": "contactId",
+        "label": "Contact ID",
+        "type": "text"
+    },
+    {
+        "name": "type",
+        "label": "Type",
+        "type": "text"
+    },
+    {
+        "name": "description",
+        "label": "Description",
+        "type": "text"
+    },
+    {
+        "name": "actorName",
+        "label": "Author name",
+        "type": "text"
+    },
+    {
+        "name": "actorEmail",
+        "label": "Author email",
+        "type": "text"
+    },
+    {
+        "name": "performedAt",
+        "label": "Performed at",
+        "type": "date"
+    }
+]

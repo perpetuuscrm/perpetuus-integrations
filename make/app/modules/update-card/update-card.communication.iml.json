@@ -1,0 +1,66 @@
+[
+    {
+        "url": "/boards/{{parameters.boardId}}/cards/{{parameters.cardId}}",
+        "method": "PUT",
+        "body": {
+            "data": {
+                "title": "{{ifempty(parameters.title, undefined)}}",
+                "contact": "{{ifempty(parameters.contactId, undefined)}}",
+                "value": "{{if(contains(ifempty(parameters.clear, emptyarray), 'value'), null, ifempty(parameters.value, undefined))}}",
+                "dueDate": "{{if(contains(ifempty(parameters.clear, emptyarray), 'dueDate'), null, if(parameters.dueDate, formatDate(parameters.dueDate, 'YYYY-MM-DDTHH:mm:ss.SSS[Z]', 'UTC'), undefined))}}",
+                "description": "{{if(contains(ifempty(parameters.clear, emptyarray), 'description'), null, ifempty(parameters.description, undefined))}}",
+                "assignees": "{{if(contains(ifempty(parameters.clear, emptyarray), 'assignees'), emptyarray, if(length(ifempty(parameters.assigneeIds, emptyarray)) > 0, parameters.assigneeIds, undefined))}}",
+                "fields": "{{if(length(ifempty(parameters.fields, emptyarray)) > 0, toCollection(parameters.fields, 'key', 'value'), undefined)}}"
+            }
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            }
+        }
+    },
+    {
+        "url": "/boards/{{parameters.boardId}}/cards/{{parameters.cardId}}",
+        "method": "GET",
+        "qs": {
+            "populate[contact]": "true",
+            "populate[currentPhase]": "true",
+            "populate[tags]": "true",
+            "populate[fieldData][populate][0]": "field"
+        },
+        "response": {
+            "output": {
+                "{{...}}": "{{omit(body, 'id', 'boardId', 'phaseId', 'phaseName', 'contactId', 'value', 'tagIds', 'tagNames', 'assigneeIds', 'dueDate', 'currentPhaseEnteredAt', 'lastMessageAt', 'createdAt', 'updatedAt')}}",
+                "id": "{{body.documentId}}",
+                "boardId": "{{ifempty(body.board.documentId, parameters.boardId)}}",
+                "phaseId": "{{body.currentPhase.documentId}}",
+                "phaseName": "{{body.currentPhase.name}}",
+                "contactId": "{{body.contact.documentId}}",
+                "value": "{{if(ifempty(body.value, '') == '', null, body.value * 1)}}",
+                "tagIds": "{{map(body.tags, 'documentId')}}",
+                "tagNames": "{{map(body.tags, 'name')}}",
+                "assigneeIds": "{{map(body.assignees, 'documentId')}}",
+                "dueDate": "{{if(body.dueDate, parseDate(body.dueDate, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.dueDate)}}",
+                "currentPhaseEnteredAt": "{{if(body.currentPhaseEnteredAt, parseDate(body.currentPhaseEnteredAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.currentPhaseEnteredAt)}}",
+                "lastMessageAt": "{{if(body.lastMessageAt, parseDate(body.lastMessageAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.lastMessageAt)}}",
+                "createdAt": "{{if(body.createdAt, parseDate(body.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.createdAt)}}",
+                "updatedAt": "{{if(body.updatedAt, parseDate(body.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.updatedAt)}}"
+            }
+        }
+    }
+]

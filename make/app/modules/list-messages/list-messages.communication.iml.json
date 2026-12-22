@@ -1,0 +1,25 @@
+{
+    "url": "/chat/conversations/{{parameters.conversationId}}/messages",
+    "method": "GET",
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": {
+            "container": "{{reverse(ifempty(body.payload, emptyarray))}}",
+            "condition": "{{item.message_type != 2}}"
+        },
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'conversationId', 'direction', 'senderName', 'createdAt')}}",
+            "id": "{{toString(item.id)}}",
+            "conversationId": "{{parameters.conversationId}}",
+            "direction": "{{switch(toString(item.message_type), '0', 'incoming', '1', 'outgoing', '2', 'activity', '3', 'outgoing', 'template', 'outgoing', item.message_type)}}",
+            "senderName": "{{item.sender.name}}",
+            "createdAt": "{{if(item.created_at, parseDate(item.created_at, 'X'), item.created_at)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "before": "{{min(map(body.payload, 'id'))}}"
+        },
+        "condition": "{{length(ifempty(body.payload, emptyarray)) > 0}}"
+    }
+}

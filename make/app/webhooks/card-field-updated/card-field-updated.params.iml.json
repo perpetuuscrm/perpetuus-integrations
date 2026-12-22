@@ -1,0 +1,17 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": "rpc://listBoards",
+        "help": "Only cards of this board. Leave it empty to watch every board."
+    },
+    {
+        "name": "fieldSlug",
+        "type": "text",
+        "label": "Field",
+        "required": false,
+        "help": "Only this field: the slug of a custom field, `title`, `description` or `dueDate`. Leave it empty to watch every field."
+    }
+]

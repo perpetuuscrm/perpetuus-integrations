@@ -1,0 +1,11 @@
+[
+    {
+        "name": "quoteId",
+        "type": "select",
+        "label": "Quote",
+        "options": "rpc://listQuotes",
+        "mode": "edit",
+        "required": true,
+        "help": "Map the quote ID from a previous module, or switch off Map to pick a recent quote. Other active quotes of the same card go back to draft."
+    }
+]

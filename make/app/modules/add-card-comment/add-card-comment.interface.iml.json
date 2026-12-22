@@ -1,0 +1,37 @@
+[
+    {
+        "name": "id",
+        "label": "Comment ID",
+        "type": "text"
+    },
+    {
+        "name": "cardId",
+        "label": "Card ID",
+        "type": "text"
+    },
+    {
+        "name": "content",
+        "label": "Content",
+        "type": "text"
+    },
+    {
+        "name": "type",
+        "label": "Type",
+        "type": "text"
+    },
+    {
+        "name": "authorName",
+        "label": "Author name",
+        "type": "text"
+    },
+    {
+        "name": "authorEmail",
+        "label": "Author email",
+        "type": "text"
+    },
+    {
+        "name": "createdAt",
+        "label": "Created at",
+        "type": "date"
+    }
+]

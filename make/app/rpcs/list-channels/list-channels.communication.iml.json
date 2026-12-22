@@ -1,0 +1,18 @@
+{
+    "url": "/chat-channels",
+    "method": "GET",
+    "qs": {
+        "channelKind": "conversational"
+    },
+    "response": {
+        "iterate": {
+            "container": "{{body.data}}",
+            "condition": "{{item.channelType == 'whatsapp' && if(item.chatwootInboxId, true, false)}}"
+        },
+        "limit": 300,
+        "output": {
+            "label": "{{item.name}}",
+            "value": "{{toString(item.chatwootInboxId)}}"
+        }
+    }
+}

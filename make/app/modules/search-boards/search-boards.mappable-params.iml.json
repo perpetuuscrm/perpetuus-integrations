@@ -1,0 +1,14 @@
+[
+    {
+        "name": "query",
+        "type": "text",
+        "label": "Name contains"
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of boards to return. Leave it empty to return up to 100."
+    }
+]

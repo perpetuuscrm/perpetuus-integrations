@@ -1,0 +1,32 @@
+{
+    "id": "bd1a2b3c4d5e6f7a8b9c0d",
+    "phases": [
+        {
+            "documentId": "ph9z8y7x6w5v4u3t2s1r0q",
+            "name": "Proposal",
+            "order": 2,
+            "kind": "stage"
+        }
+    ],
+    "fields": [
+        {
+            "slug": "origem",
+            "label": "Origem",
+            "type": "select",
+            "required": false,
+            "options": [
+                {
+                    "label": "Website",
+                    "value": "Website"
+                }
+            ]
+        }
+    ],
+    "tags": [
+        {
+            "documentId": "tg5e4d3c2b1a0f9e8d7c6b",
+            "name": "Hot lead",
+            "color": "#ef4444"
+        }
+    ]
+}

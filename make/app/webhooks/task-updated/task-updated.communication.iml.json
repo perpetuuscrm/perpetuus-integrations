@@ -1,0 +1,18 @@
+{
+    "condition": "{{body.type == 'task.updated' && if(parameters.changedField, contains(body.data.changedFields, parameters.changedField), true)}}",
+    "output": {
+        "{{...}}": "{{omit(body.data, 'id', 'cardId', 'assigneeIds', 'dueDate', 'completedAt', 'createdAt', 'updatedAt', 'boardId', 'changedFields', 'eventId', 'eventAt', 'webhookEventId')}}",
+        "id": "{{body.data.documentId}}",
+        "cardId": "{{body.data.card.documentId}}",
+        "assigneeIds": "{{map(body.data.assignees, 'documentId')}}",
+        "dueDate": "{{if(body.data.dueDate, parseDate(body.data.dueDate, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.dueDate)}}",
+        "completedAt": "{{if(body.data.completedAt, parseDate(body.data.completedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.completedAt)}}",
+        "createdAt": "{{if(body.data.createdAt, parseDate(body.data.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.createdAt)}}",
+        "updatedAt": "{{if(body.data.updatedAt, parseDate(body.data.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.updatedAt)}}",
+        "boardId": "{{body.data.board.documentId}}",
+        "changedFields": "{{body.data.changedFields}}",
+        "eventId": "{{body.id}}",
+        "eventAt": "{{if(body.timestamp, parseDate(body.timestamp, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.timestamp)}}",
+        "webhookEventId": "{{body.id}}"
+    }
+}

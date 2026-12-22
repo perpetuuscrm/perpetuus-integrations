@@ -1,0 +1,37 @@
+[
+    {
+        "name": "id",
+        "label": "Card ID",
+        "type": "text"
+    },
+    {
+        "name": "title",
+        "label": "Title",
+        "type": "text"
+    },
+    {
+        "name": "boardId",
+        "label": "Board ID",
+        "type": "text"
+    },
+    {
+        "name": "boardName",
+        "label": "Board name",
+        "type": "text"
+    },
+    {
+        "name": "phaseName",
+        "label": "Phase name",
+        "type": "text"
+    },
+    {
+        "name": "hasFullAccess",
+        "label": "Has full access",
+        "type": "boolean"
+    },
+    {
+        "name": "updatedAt",
+        "label": "Updated at",
+        "type": "date"
+    }
+]

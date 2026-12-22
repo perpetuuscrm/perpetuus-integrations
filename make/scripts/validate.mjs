@@ -95,6 +95,8 @@ function allParamNames(params, out = new Set()) {
     if (!p || typeof p !== 'object') continue;
     if (p.name) out.add(p.name);
     if (p.options && typeof p.options === 'object' && Array.isArray(p.options.nested)) allParamNames(p.options.nested, out);
+    // Static options can carry their own nested parameters.
+    if (Array.isArray(p.options)) p.options.forEach((option) => allParamNames(option?.nested, out));
     if (Array.isArray(p.nested)) allParamNames(p.nested, out);
   }
   return out;
@@ -193,6 +195,28 @@ const OPS = {
   watchMessageStatus: { op: 'messageStatusUpdated', type: 'instant_trigger', inputs: entradaKeys('5.10'), output: [...OUT.messageStatus, ...OUT.event, 'webhookEventId'], events: ['message.status_updated'] },
   watchNewConversations: { op: 'conversationCreated', type: 'instant_trigger', inputs: entradaKeys('5.11'), output: [...OUT.conversation, ...OUT.event, 'webhookEventId'], events: ['conversation.created'] },
 };
+// Operations of §11: one row per operation, outputs in the table of §11.2.
+const rows = (num) => section(num).split('\n').filter((line) => /^\| `?[A-Za-z]+`? \|/.test(line)).map((line) => line.split(' | ').map((cell) => cell.replace(/^\| | \|$/g, '')));
+const ticked = (cell) => [...cell.replace(/\([^)]*\)/g, '').matchAll(/`([A-Za-z]+)(?:\[\])?`/g)].map((m) => m[1]);
+const OUT_11 = Object.fromEntries(rows('11.2').slice(1).map(([name, fields]) => [name, ticked(fields)]));
+// `sendTo` only switches between the contact and the conversation inputs; the template needs its channel.
+const MAKE_ONLY = { sendMessage: ['sendTo'], sendTemplate: ['sendTo'] };
+for (const [op, , make, inputs, , output] of rows('11.1')) {
+  const [id] = ticked(make);
+  if (!id || id === 'makeApiCall') continue;
+  const object = output.replace('[]', '');
+  const list = output.endsWith('[]');
+  OPS[id] = { op: ticked(op)[0], type: list ? 'search' : 'action', inputs: ticked(inputs), output: OUT_11[object], includes: OUT_11[object], makeOnly: [...(MAKE_ONLY[id] ?? []), ...(list ? ['limit'] : [])] };
+}
+// Update, task and segment triggers of §5.12: base object + the extra keys of the row.
+for (const [op, make, event, inputs, output] of rows('5.12').slice(1)) {
+  const [id] = ticked(make);
+  const base = OUT[output.split(' + ')[0].toLowerCase()];
+  // Make filters by a single field (`contains`), so the input is singular.
+  const asked = ticked(inputs).map((key) => (key === 'changedFields' ? 'changedField' : key));
+  OPS[id] = { op: ticked(op)[0], type: 'instant_trigger', inputs: asked, output: [...base, ...OUT.event, 'webhookEventId', ...ticked(output)], events: [event.replaceAll('`', '')] };
+}
+if (Object.keys(OPS).length < 61) fail('docs/v1-contract.md', '§11.1 operations were not parsed');
 for (const key of ['webhookEventId', 'previousPhaseId', 'previousPhaseName']) {
   if (!OUT.instant.includes(key)) fail('docs/v1-contract.md', `§5.8 does not define \`${key}\``);
 }
@@ -406,7 +430,7 @@ for (const [id, meta] of Object.entries(modules)) {
   [comm, staticParams, mappableParams, iface].forEach((v) => checkIml(where, v));
 
   if (!meta.label || !meta.description) fail(where, 'label and description are required');
-  else if (meta.label !== meta.label[0].toUpperCase() + meta.label.slice(1).replace(/\b(?!API\b)([A-Z])(?=[a-z])/g, (c) => c.toLowerCase())) {
+  else if (meta.label !== meta.label[0].toUpperCase() + meta.label.slice(1).replace(/\b(?!API\b|WhatsApp\b)([A-Z])(?=[a-z])/g, (c) => c.toLowerCase())) {
     fail(where, `label "${meta.label}" must be sentence case`);
   }
   if (meta.connection !== 'perpetuus') fail(where, 'module must use the perpetuus connection');
@@ -451,10 +475,14 @@ for (const [id, meta] of Object.entries(modules)) {
   if (spread ? diff(ifaceNames, Object.keys(samples)).length : !sameSet(Object.keys(samples), ifaceNames)) fail(where, `samples and interface differ (${diff(Object.keys(samples), ifaceNames)} / ${diff(ifaceNames, Object.keys(samples))})`);
   for (const field of iface) {
     if (/At$|^dueDate$/.test(field.name) && field.type !== 'date') fail(where, `interface ${field.name} must be type date`);
-    if (field.label && field.label !== field.label[0].toUpperCase() + field.label.slice(1).replace(/\b(?!ID|IDs|CPF|CNPJ\b)([A-Z])(?=[a-z])/g, (c) => c.toLowerCase())) {
+    if (field.label && field.label !== field.label[0].toUpperCase() + field.label.slice(1).replace(/\b(?!ID|IDs|CPF|CNPJ|URL\b)([A-Z])(?=[a-z])/g, (c) => c.toLowerCase())) {
       fail(where, `interface label "${field.label}" must be sentence case`);
     }
   }
+
+  // A skipped last request answers its `condition.default`, which must look like the output.
+  const fallback = lastRequest(comm)?.condition?.default;
+  if (fallback && !sameSet(Object.keys(fallback), ifaceNames)) fail(where, 'condition.default must have the same keys as the output');
 
   // Module type rules.
   const requests = Array.isArray(comm) ? comm : [comm];
@@ -483,7 +511,9 @@ for (const [id, meta] of Object.entries(modules)) {
     for (const e of OPS[id]?.events ?? []) if (!(hookComm?.condition ?? '').includes(`'${e}'`)) fail(where, `webhook condition must accept ${e} (and skip ping)`);
   } else if (meta.moduleType === 'search') {
     if (!limitParam || limitParam.required || limitParam.advanced) fail(where, 'search needs an optional, non-advanced limit parameter');
-    if (!comm?.pagination) fail(where, 'search needs pagination');
+    // These routes answer everything at once.
+    const SINGLE_PAGE = ['listContactActivities', 'listContactCards', 'listContactConversations'];
+    if (!comm?.pagination && !SINGLE_PAGE.includes(id)) fail(where, 'search needs pagination');
     if (!/parameters\.limit/.test(comm?.response?.limit ?? '')) fail(where, 'search response.limit must use parameters.limit');
   }
   for (const r of requests) {
@@ -502,11 +532,11 @@ for (const [id, meta] of Object.entries(modules)) {
   // Board-dependent dropdowns must be nested under the Board select: Make only passes the
   // selected board to RPCs of nested parameters (top-level siblings call /boards//… → 404).
   {
-    const BOARD_RPCS = ['listPhases', 'listTags', 'listCards', 'listMembers', 'listCardFields', 'listTaskStatuses'];
+    const BOARD_RPCS = ['listPhases', 'listTags', 'listCards', 'listMembers', 'listCardFields', 'listCardFieldKeys', 'listTaskStatuses'];
     const board = Array.isArray(params) ? params.find((p) => p && p.name === 'boardId') : undefined;
     for (const p of Array.isArray(params) ? params : []) {
       if (!p || typeof p !== 'object' || p === board) continue;
-      const refs = rpcRefs(p.options ?? []);
+      const refs = rpcRefs([p.options ?? [], p.spec ?? []]);
       for (const ref of refs.filter((r) => BOARD_RPCS.includes(r))) {
         fail(where, `"${p.name}" uses rpc://${ref} (reads the board) but is not nested under boardId.options.nested`);
       }
@@ -521,7 +551,8 @@ for (const [id, meta] of Object.entries(modules)) {
     const paramNames = [...allParamNames(params)];
     for (const n of paramNames) if (!allowed.includes(n)) fail(where, `input "${n}" is not in the contract for ${spec.op}`);
     for (const n of spec.inputs) if (!paramNames.includes(n)) fail(where, `contract input "${n}" of ${spec.op} is missing`);
-    if (!spread && !sameSet(ifaceNames, spec.output)) {
+    if (spec.includes && diff(spec.includes, ifaceNames).length) fail(where, `interface misses contract fields of §11.2: ${diff(spec.includes, ifaceNames)}`);
+    if (!spread && spec.output && !sameSet(ifaceNames, spec.output)) {
       fail(where, `interface must be the contract output of ${spec.op} (missing: ${diff(spec.output, ifaceNames)}; extra: ${diff(ifaceNames, spec.output)})`);
     }
     if (dynamicFields && id !== 'createCard') fail(where, 'only Create a card loads custom fields dynamically');

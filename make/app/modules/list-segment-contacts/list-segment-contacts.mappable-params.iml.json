@@ -1,0 +1,16 @@
+[
+    {
+        "name": "segmentId",
+        "type": "select",
+        "label": "Segment",
+        "options": "rpc://listSegments",
+        "required": true
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of contacts to return. Leave it empty to return up to 100."
+    }
+]

@@ -1,0 +1,36 @@
+{
+    "url": "/chat/conversations/{{parameters.conversationId}}/messages",
+    "method": "POST",
+    "body": {
+        "content": "{{parameters.note}}",
+        "private": true
+    },
+    "response": {
+        "error": {
+            "500": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "502": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "503": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "504": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            }
+        },
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'conversationId', 'direction', 'senderName', 'createdAt')}}",
+            "id": "{{toString(body.id)}}",
+            "conversationId": "{{parameters.conversationId}}",
+            "direction": "{{switch(toString(body.message_type), '0', 'incoming', '1', 'outgoing', '2', 'activity', '3', 'outgoing', 'template', 'outgoing', body.message_type)}}",
+            "senderName": "{{body.sender.name}}",
+            "createdAt": "{{if(body.created_at, parseDate(body.created_at, 'X'), body.created_at)}}"
+        }
+    }
+}

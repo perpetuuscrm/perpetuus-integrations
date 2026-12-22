@@ -1,0 +1,21 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": true,
+        "options": "rpc://listBoards"
+    },
+    {
+        "name": "name",
+        "type": "text",
+        "label": "Name",
+        "required": true
+    },
+    {
+        "name": "color",
+        "type": "text",
+        "label": "Color",
+        "help": "Hexadecimal color, for example `#3b82f6`."
+    }
+]

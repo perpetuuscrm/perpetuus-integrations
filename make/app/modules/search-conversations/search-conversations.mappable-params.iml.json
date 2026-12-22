@@ -1,0 +1,39 @@
+[
+    {
+        "name": "status",
+        "type": "select",
+        "label": "Status",
+        "options": [
+            {
+                "label": "Open",
+                "value": "open"
+            },
+            {
+                "label": "Pending",
+                "value": "pending"
+            },
+            {
+                "label": "Resolved",
+                "value": "resolved"
+            },
+            {
+                "label": "Snoozed",
+                "value": "snoozed"
+            }
+        ],
+        "help": "Leave empty to return every status."
+    },
+    {
+        "name": "channelId",
+        "type": "select",
+        "label": "WhatsApp channel",
+        "options": "rpc://listChannels"
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of conversations to return. Leave it empty to return up to 100."
+    }
+]

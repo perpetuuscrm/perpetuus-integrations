@@ -1,0 +1,138 @@
+[
+    {
+        "name": "id",
+        "label": "Quote ID",
+        "type": "text"
+    },
+    {
+        "name": "number",
+        "label": "Number",
+        "type": "text"
+    },
+    {
+        "name": "status",
+        "label": "Status",
+        "type": "text"
+    },
+    {
+        "name": "items",
+        "label": "Items",
+        "type": "array",
+        "spec": {
+            "type": "collection",
+            "label": "Item",
+            "spec": [
+                {
+                    "name": "name",
+                    "label": "Name",
+                    "type": "text"
+                },
+                {
+                    "name": "sku",
+                    "label": "Product code",
+                    "type": "text"
+                },
+                {
+                    "name": "quantity",
+                    "label": "Quantity",
+                    "type": "number"
+                },
+                {
+                    "name": "periods",
+                    "label": "Periods",
+                    "type": "number"
+                },
+                {
+                    "name": "unitPrice",
+                    "label": "Unit price",
+                    "type": "number"
+                },
+                {
+                    "name": "discountPercent",
+                    "label": "Discount (%)",
+                    "type": "number"
+                },
+                {
+                    "name": "total",
+                    "label": "Total",
+                    "type": "number"
+                },
+                {
+                    "name": "notes",
+                    "label": "Notes",
+                    "type": "text"
+                }
+            ]
+        }
+    },
+    {
+        "name": "subtotal",
+        "label": "Subtotal",
+        "type": "number"
+    },
+    {
+        "name": "discountType",
+        "label": "Discount type",
+        "type": "text"
+    },
+    {
+        "name": "discountValue",
+        "label": "Discount value",
+        "type": "number"
+    },
+    {
+        "name": "discountTotal",
+        "label": "Discount total",
+        "type": "number"
+    },
+    {
+        "name": "total",
+        "label": "Total",
+        "type": "number"
+    },
+    {
+        "name": "currency",
+        "label": "Currency",
+        "type": "text"
+    },
+    {
+        "name": "validUntil",
+        "label": "Valid until",
+        "type": "date"
+    },
+    {
+        "name": "notes",
+        "label": "Notes",
+        "type": "text"
+    },
+    {
+        "name": "cardId",
+        "label": "Card ID",
+        "type": "text"
+    },
+    {
+        "name": "cardTitle",
+        "label": "Card title",
+        "type": "text"
+    },
+    {
+        "name": "contactId",
+        "label": "Contact ID",
+        "type": "text"
+    },
+    {
+        "name": "contactName",
+        "label": "Contact name",
+        "type": "text"
+    },
+    {
+        "name": "createdAt",
+        "label": "Created at",
+        "type": "date"
+    },
+    {
+        "name": "updatedAt",
+        "label": "Updated at",
+        "type": "date"
+    }
+]

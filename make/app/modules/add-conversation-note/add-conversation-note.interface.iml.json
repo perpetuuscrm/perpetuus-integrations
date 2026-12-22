@@ -1,0 +1,63 @@
+[
+    {
+        "name": "id",
+        "label": "Message ID",
+        "type": "text"
+    },
+    {
+        "name": "conversationId",
+        "label": "Conversation ID",
+        "type": "text"
+    },
+    {
+        "name": "content",
+        "label": "Content",
+        "type": "text"
+    },
+    {
+        "name": "direction",
+        "label": "Direction",
+        "type": "text"
+    },
+    {
+        "name": "private",
+        "label": "Private",
+        "type": "boolean"
+    },
+    {
+        "name": "status",
+        "label": "Status",
+        "type": "text"
+    },
+    {
+        "name": "senderName",
+        "label": "Sender name",
+        "type": "text"
+    },
+    {
+        "name": "attachments",
+        "label": "Attachments",
+        "type": "array",
+        "spec": {
+            "type": "collection",
+            "label": "Attachment",
+            "spec": [
+                {
+                    "name": "file_type",
+                    "label": "File type",
+                    "type": "text"
+                },
+                {
+                    "name": "data_url",
+                    "label": "URL",
+                    "type": "url"
+                }
+            ]
+        }
+    },
+    {
+        "name": "createdAt",
+        "label": "Created at",
+        "type": "date"
+    }
+]

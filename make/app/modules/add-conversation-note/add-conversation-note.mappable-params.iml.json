@@ -1,0 +1,19 @@
+[
+    {
+        "name": "conversationId",
+        "type": "select",
+        "label": "Conversation",
+        "options": "rpc://listConversations",
+        "mode": "edit",
+        "required": true,
+        "help": "Map the conversation ID, for example from Watch new messages, or switch off Map to pick an open conversation."
+    },
+    {
+        "name": "note",
+        "type": "text",
+        "label": "Note",
+        "required": true,
+        "multiline": true,
+        "help": "Nothing is sent to the contact."
+    }
+]

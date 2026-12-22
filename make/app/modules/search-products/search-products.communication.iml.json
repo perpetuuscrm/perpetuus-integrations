@@ -1,0 +1,31 @@
+{
+    "url": "/products",
+    "method": "GET",
+    "qs": {
+        "filters[name]": "{{ifempty(parameters.query, undefined)}}",
+        "filters[active]": "true",
+        "sort": "name:asc",
+        "pagination[page]": 1,
+        "pagination[pageSize]": 100
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": "{{body.data}}",
+        "output": {
+            "{{...}}": "{{omit(item, 'id', 'description', 'type', 'price', 'salePrice', 'active', 'categoryNames')}}",
+            "id": "{{item.documentId}}",
+            "description": "{{ifempty(item.description, item.shortDescription)}}",
+            "type": "{{item.productType}}",
+            "price": "{{if(ifempty(item.price, '') == '', null, item.price * 1)}}",
+            "salePrice": "{{if(ifempty(item.salePrice, '') == '', null, item.salePrice * 1)}}",
+            "active": "{{item.active != false}}",
+            "categoryNames": "{{map(item.categories, 'name')}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "pagination[page]": "{{pagination.page}}"
+        },
+        "condition": "{{body.meta.pagination.page < body.meta.pagination.pageCount}}"
+    }
+}

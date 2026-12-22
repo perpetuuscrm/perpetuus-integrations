@@ -1,0 +1,23 @@
+{
+    "url": "/webhook-subscriptions",
+    "method": "POST",
+    "body": {
+        "url": "{{webhook.url}}",
+        "events": [
+            "contact.updated"
+        ],
+        "origin": "make",
+        "description": "Make: Watch updated contacts"
+    },
+    "response": {
+        "data": {
+            "externalHookId": "{{body.data.id}}"
+        }
+    },
+    "log": {
+        "sanitize": [
+            "request.headers.authorization",
+            "response.body.data.secret"
+        ]
+    }
+}

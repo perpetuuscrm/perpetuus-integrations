@@ -1,0 +1,127 @@
+[
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": {
+            "store": "rpc://listBoards",
+            "nested": [
+                {
+                    "name": "cardId",
+                    "type": "select",
+                    "label": "Card",
+                    "options": "rpc://listCards",
+                    "mode": "edit",
+                    "required": false,
+                    "help": "Card of the quote."
+                }
+            ]
+        },
+        "help": "Board of the card. Leave empty for a quote without a card."
+    },
+    {
+        "name": "contactId",
+        "type": "select",
+        "label": "Contact",
+        "options": "rpc://listContacts",
+        "mode": "edit",
+        "required": false,
+        "help": "Leave empty to use the contact of the card."
+    },
+    {
+        "name": "items",
+        "type": "array",
+        "label": "Items",
+        "required": true,
+        "spec": [
+            {
+                "name": "name",
+                "type": "text",
+                "label": "Name",
+                "required": true
+            },
+            {
+                "name": "unitPrice",
+                "type": "number",
+                "label": "Unit price",
+                "required": true
+            },
+            {
+                "name": "quantity",
+                "type": "number",
+                "label": "Quantity",
+                "default": 1
+            },
+            {
+                "name": "periods",
+                "type": "number",
+                "label": "Periods",
+                "default": 1,
+                "help": "Number of billing periods, for recurring items."
+            },
+            {
+                "name": "discountPercent",
+                "type": "number",
+                "label": "Discount (%)"
+            },
+            {
+                "name": "product",
+                "type": "select",
+                "label": "Product",
+                "options": "rpc://listProducts",
+                "mode": "edit",
+                "help": "Links the item to a product of the catalog. The name and price above are the ones in the quote."
+            },
+            {
+                "name": "sku",
+                "type": "text",
+                "label": "Product code"
+            },
+            {
+                "name": "notes",
+                "type": "text",
+                "label": "Notes"
+            }
+        ]
+    },
+    {
+        "name": "discountType",
+        "type": "select",
+        "label": "Discount type",
+        "options": [
+            {
+                "label": "Fixed amount",
+                "value": "fixed"
+            },
+            {
+                "label": "Percentage",
+                "value": "percentage"
+            }
+        ],
+        "default": "fixed"
+    },
+    {
+        "name": "discountValue",
+        "type": "number",
+        "label": "Discount"
+    },
+    {
+        "name": "validUntil",
+        "type": "date",
+        "label": "Valid until"
+    },
+    {
+        "name": "notes",
+        "type": "text",
+        "label": "Notes",
+        "multiline": true
+    },
+    {
+        "name": "updateCardValue",
+        "type": "boolean",
+        "label": "Update the card value",
+        "default": false,
+        "help": "Writes the total of the quote to the value of the card."
+    }
+]

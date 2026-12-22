@@ -1,0 +1,147 @@
+[
+    {
+        "url": "/chat-channels",
+        "method": "GET",
+        "qs": {
+            "channelKind": "conversational"
+        },
+        "response": {
+            "temp": {
+                "channelDocumentId": "{{get(toCollection(body.data, 'chatwootInboxId', 'documentId'), parameters.channelId)}}"
+            }
+        }
+    },
+    {
+        "url": "/chat-channels/{{temp.channelDocumentId}}/templates",
+        "method": "GET",
+        "response": {
+            "valid": {
+                "condition": "{{length(map(body.data, 'name', 'id', parameters.template)) > 0 && replace(ifempty(first(map(first(map(body.data, 'components', 'id', parameters.template)), 'text', 'type', 'HEADER')), ''), '/[{][{]/g', '') == ifempty(first(map(first(map(body.data, 'components', 'id', parameters.template)), 'text', 'type', 'HEADER')), '') && replace(join(map(ifempty(first(map(first(map(body.data, 'components', 'id', parameters.template)), 'buttons', 'type', 'BUTTONS')), emptyarray), 'url'), ' '), '/[{][{]/g', '') == join(map(ifempty(first(map(first(map(body.data, 'components', 'id', parameters.template)), 'buttons', 'type', 'BUTTONS')), emptyarray), 'url'), ' ') && (first(map(first(map(body.data, 'components', 'id', parameters.template)), 'format', 'type', 'HEADER')) != 'DOCUMENT' || first(map(body.data, 'category', 'id', parameters.template)) == 'LOCAL')}}",
+                "type": "DataError",
+                "message": "This template cannot be sent: it does not exist in the selected WhatsApp channel, or it has a document header or a variable in the header or in a button, which this module cannot fill."
+            },
+            "temp": {
+                "templateName": "{{first(map(body.data, 'name', 'id', parameters.template))}}",
+                "templateLanguage": "{{first(map(body.data, 'language', 'id', parameters.template))}}",
+                "templateCategory": "{{first(map(body.data, 'category', 'id', parameters.template))}}",
+                "components": "{{first(map(body.data, 'components', 'id', parameters.template))}}"
+            }
+        }
+    },
+    {
+        "condition": "{{parameters.sendTo != 'conversation'}}",
+        "url": "/chat/contacts/{{parameters.contactId}}/conversations",
+        "method": "GET",
+        "response": {
+            "temp": {
+                "existingId": "{{get(toCollection(sort(ifempty(body.payload, emptyarray), 'asc', 'last_activity_at'), 'inbox_id', 'id'), parameters.channelId)}}"
+            }
+        }
+    },
+    {
+        "condition": "{{if(ifempty(parameters.conversationId, temp.existingId), true, false)}}",
+        "url": "/chat/conversations/{{ifempty(parameters.conversationId, temp.existingId)}}/messages",
+        "method": "POST",
+        "body": {
+            "content": "{{replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(first(map(temp.components, 'text', 'type', 'BODY')), ''), '/[{][{] *' + ifempty(parameters.variables[1].key, '') + ' *[}][}]/g', ifempty(parameters.variables[1].value, '')), '/[{][{] *' + ifempty(parameters.variables[2].key, '') + ' *[}][}]/g', ifempty(parameters.variables[2].value, '')), '/[{][{] *' + ifempty(parameters.variables[3].key, '') + ' *[}][}]/g', ifempty(parameters.variables[3].value, '')), '/[{][{] *' + ifempty(parameters.variables[4].key, '') + ' *[}][}]/g', ifempty(parameters.variables[4].value, '')), '/[{][{] *' + ifempty(parameters.variables[5].key, '') + ' *[}][}]/g', ifempty(parameters.variables[5].value, '')), '/[{][{] *' + ifempty(parameters.variables[6].key, '') + ' *[}][}]/g', ifempty(parameters.variables[6].value, '')), '/[{][{] *' + ifempty(parameters.variables[7].key, '') + ' *[}][}]/g', ifempty(parameters.variables[7].value, '')), '/[{][{] *' + ifempty(parameters.variables[8].key, '') + ' *[}][}]/g', ifempty(parameters.variables[8].value, '')), '/[{][{] *' + ifempty(parameters.variables[9].key, '') + ' *[}][}]/g', ifempty(parameters.variables[9].value, '')), '/[{][{] *' + ifempty(parameters.variables[10].key, '') + ' *[}][}]/g', ifempty(parameters.variables[10].value, ''))}}",
+            "template_params": {
+                "name": "{{temp.templateName}}",
+                "category": "{{temp.templateCategory}}",
+                "language": "{{temp.templateLanguage}}",
+                "processed_params": {
+                    "body": "{{toCollection(ifempty(parameters.variables, emptyarray), 'key', 'value')}}",
+                    "header": {
+                        "media_type": "{{if((first(map(temp.components, 'format', 'type', 'HEADER')) == 'IMAGE' || first(map(temp.components, 'format', 'type', 'HEADER')) == 'VIDEO') && temp.templateCategory != 'LOCAL', lower(first(map(temp.components, 'format', 'type', 'HEADER'))), undefined)}}",
+                        "media_url": "{{if((first(map(temp.components, 'format', 'type', 'HEADER')) == 'IMAGE' || first(map(temp.components, 'format', 'type', 'HEADER')) == 'VIDEO') && temp.templateCategory != 'LOCAL', parameters.mediaUrl, undefined)}}"
+                    }
+                }
+            }
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            },
+            "temp": {
+                "messageId": "{{toString(body.id)}}",
+                "messageStatus": "{{body.status}}"
+            }
+        }
+    },
+    {
+        "condition": {
+            "condition": "{{if(ifempty(parameters.conversationId, temp.existingId), false, true)}}",
+            "default": {
+                "conversationId": "{{ifempty(parameters.conversationId, temp.existingId)}}",
+                "messageId": "{{temp.messageId}}",
+                "content": "{{replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(first(map(temp.components, 'text', 'type', 'BODY')), ''), '/[{][{] *' + ifempty(parameters.variables[1].key, '') + ' *[}][}]/g', ifempty(parameters.variables[1].value, '')), '/[{][{] *' + ifempty(parameters.variables[2].key, '') + ' *[}][}]/g', ifempty(parameters.variables[2].value, '')), '/[{][{] *' + ifempty(parameters.variables[3].key, '') + ' *[}][}]/g', ifempty(parameters.variables[3].value, '')), '/[{][{] *' + ifempty(parameters.variables[4].key, '') + ' *[}][}]/g', ifempty(parameters.variables[4].value, '')), '/[{][{] *' + ifempty(parameters.variables[5].key, '') + ' *[}][}]/g', ifempty(parameters.variables[5].value, '')), '/[{][{] *' + ifempty(parameters.variables[6].key, '') + ' *[}][}]/g', ifempty(parameters.variables[6].value, '')), '/[{][{] *' + ifempty(parameters.variables[7].key, '') + ' *[}][}]/g', ifempty(parameters.variables[7].value, '')), '/[{][{] *' + ifempty(parameters.variables[8].key, '') + ' *[}][}]/g', ifempty(parameters.variables[8].value, '')), '/[{][{] *' + ifempty(parameters.variables[9].key, '') + ' *[}][}]/g', ifempty(parameters.variables[9].value, '')), '/[{][{] *' + ifempty(parameters.variables[10].key, '') + ' *[}][}]/g', ifempty(parameters.variables[10].value, ''))}}",
+                "status": "{{temp.messageStatus}}",
+                "conversationStarted": false,
+                "cardId": null
+            }
+        },
+        "url": "/chat/conversations/start",
+        "method": "POST",
+        "body": {
+            "contactDocumentId": "{{parameters.contactId}}",
+            "inboxId": "{{parameters.channelId * 1}}",
+            "message": {
+                "content": "{{replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(first(map(temp.components, 'text', 'type', 'BODY')), ''), '/[{][{] *' + ifempty(parameters.variables[1].key, '') + ' *[}][}]/g', ifempty(parameters.variables[1].value, '')), '/[{][{] *' + ifempty(parameters.variables[2].key, '') + ' *[}][}]/g', ifempty(parameters.variables[2].value, '')), '/[{][{] *' + ifempty(parameters.variables[3].key, '') + ' *[}][}]/g', ifempty(parameters.variables[3].value, '')), '/[{][{] *' + ifempty(parameters.variables[4].key, '') + ' *[}][}]/g', ifempty(parameters.variables[4].value, '')), '/[{][{] *' + ifempty(parameters.variables[5].key, '') + ' *[}][}]/g', ifempty(parameters.variables[5].value, '')), '/[{][{] *' + ifempty(parameters.variables[6].key, '') + ' *[}][}]/g', ifempty(parameters.variables[6].value, '')), '/[{][{] *' + ifempty(parameters.variables[7].key, '') + ' *[}][}]/g', ifempty(parameters.variables[7].value, '')), '/[{][{] *' + ifempty(parameters.variables[8].key, '') + ' *[}][}]/g', ifempty(parameters.variables[8].value, '')), '/[{][{] *' + ifempty(parameters.variables[9].key, '') + ' *[}][}]/g', ifempty(parameters.variables[9].value, '')), '/[{][{] *' + ifempty(parameters.variables[10].key, '') + ' *[}][}]/g', ifempty(parameters.variables[10].value, ''))}}",
+                "template_params": {
+                    "name": "{{temp.templateName}}",
+                    "category": "{{temp.templateCategory}}",
+                    "language": "{{temp.templateLanguage}}",
+                    "processed_params": {
+                        "body": "{{toCollection(ifempty(parameters.variables, emptyarray), 'key', 'value')}}",
+                        "header": {
+                            "media_type": "{{if((first(map(temp.components, 'format', 'type', 'HEADER')) == 'IMAGE' || first(map(temp.components, 'format', 'type', 'HEADER')) == 'VIDEO') && temp.templateCategory != 'LOCAL', lower(first(map(temp.components, 'format', 'type', 'HEADER'))), undefined)}}",
+                            "media_url": "{{if((first(map(temp.components, 'format', 'type', 'HEADER')) == 'IMAGE' || first(map(temp.components, 'format', 'type', 'HEADER')) == 'VIDEO') && temp.templateCategory != 'LOCAL', parameters.mediaUrl, undefined)}}"
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "error": {
+                "500": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "502": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "503": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                },
+                "504": {
+                    "type": "RuntimeError",
+                    "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+                }
+            },
+            "output": {
+                "conversationId": "{{toString(body.conversation.id)}}",
+                "messageId": null,
+                "content": "{{replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(first(map(temp.components, 'text', 'type', 'BODY')), ''), '/[{][{] *' + ifempty(parameters.variables[1].key, '') + ' *[}][}]/g', ifempty(parameters.variables[1].value, '')), '/[{][{] *' + ifempty(parameters.variables[2].key, '') + ' *[}][}]/g', ifempty(parameters.variables[2].value, '')), '/[{][{] *' + ifempty(parameters.variables[3].key, '') + ' *[}][}]/g', ifempty(parameters.variables[3].value, '')), '/[{][{] *' + ifempty(parameters.variables[4].key, '') + ' *[}][}]/g', ifempty(parameters.variables[4].value, '')), '/[{][{] *' + ifempty(parameters.variables[5].key, '') + ' *[}][}]/g', ifempty(parameters.variables[5].value, '')), '/[{][{] *' + ifempty(parameters.variables[6].key, '') + ' *[}][}]/g', ifempty(parameters.variables[6].value, '')), '/[{][{] *' + ifempty(parameters.variables[7].key, '') + ' *[}][}]/g', ifempty(parameters.variables[7].value, '')), '/[{][{] *' + ifempty(parameters.variables[8].key, '') + ' *[}][}]/g', ifempty(parameters.variables[8].value, '')), '/[{][{] *' + ifempty(parameters.variables[9].key, '') + ' *[}][}]/g', ifempty(parameters.variables[9].value, '')), '/[{][{] *' + ifempty(parameters.variables[10].key, '') + ' *[}][}]/g', ifempty(parameters.variables[10].value, ''))}}",
+                "status": null,
+                "conversationStarted": true,
+                "cardId": "{{body.cardDocumentId}}"
+            }
+        }
+    }
+]

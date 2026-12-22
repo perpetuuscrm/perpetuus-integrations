@@ -1,0 +1,30 @@
+[
+    {
+        "url": "/chat-channels",
+        "method": "GET",
+        "qs": {
+            "channelKind": "conversational"
+        },
+        "response": {
+            "temp": {
+                "channelDocumentId": "{{get(toCollection(body.data, 'chatwootInboxId', 'documentId'), parameters.channelId)}}"
+            }
+        }
+    },
+    {
+        "url": "/chat-channels/{{temp.channelDocumentId}}/templates",
+        "method": "GET",
+        "qs": {},
+        "response": {
+            "iterate": {
+                "container": "{{body.data}}",
+                "condition": "{{item.status == 'APPROVED' || item.status == 'ACTIVE'}}"
+            },
+            "limit": 300,
+            "output": {
+                "label": "{{item.name}} ({{item.language}}): {{substring(ifempty(first(map(item.components, 'text', 'type', 'BODY')), ''), 0, 180)}}",
+                "value": "{{item.id}}"
+            }
+        }
+    }
+]

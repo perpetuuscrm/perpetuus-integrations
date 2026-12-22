@@ -1,0 +1,37 @@
+{
+    "url": "/contact-activities/note",
+    "method": "POST",
+    "body": {
+        "contactId": "{{parameters.contactId}}",
+        "note": "{{parameters.note}}"
+    },
+    "response": {
+        "error": {
+            "500": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "502": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "503": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "504": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            }
+        },
+        "output": {
+            "{{...}}": "{{omit(body.data, 'id', 'contactId', 'type', 'actorName', 'actorEmail', 'performedAt')}}",
+            "id": "{{body.data.documentId}}",
+            "contactId": "{{ifempty(body.data.contact.documentId, parameters.contactId)}}",
+            "type": "{{body.data.activityType}}",
+            "actorName": "{{ifempty(body.data.actor.user.name, body.data.actor.user.username)}}",
+            "actorEmail": "{{body.data.actor.user.email}}",
+            "performedAt": "{{if(body.data.performedAt, parseDate(body.data.performedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.performedAt)}}"
+        }
+    }
+}

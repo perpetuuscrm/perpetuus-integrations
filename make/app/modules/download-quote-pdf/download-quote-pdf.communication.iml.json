@@ -1,0 +1,25 @@
+[
+    {
+        "url": "/quotes/{{parameters.quoteId}}",
+        "method": "GET",
+        "response": {
+            "temp": {
+                "number": "{{body.number}}"
+            }
+        }
+    },
+    {
+        "url": "/quotes/{{parameters.quoteId}}/pdf",
+        "method": "GET",
+        "response": {
+            "type": {
+                "*": "json",
+                "200": "binary"
+            },
+            "output": {
+                "fileName": "orcamento-{{ifempty(temp.number, parameters.quoteId)}}.pdf",
+                "data": "{{body}}"
+            }
+        }
+    }
+]

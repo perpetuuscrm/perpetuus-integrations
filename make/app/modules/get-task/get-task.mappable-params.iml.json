@@ -1,0 +1,11 @@
+[
+    {
+        "name": "taskId",
+        "type": "select",
+        "label": "Task",
+        "options": "rpc://listTasks",
+        "mode": "edit",
+        "required": true,
+        "help": "Map the task ID from a previous module, or switch off Map to pick an open task."
+    }
+]

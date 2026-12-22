@@ -1,0 +1,18 @@
+[
+    {
+        "name": "contactId",
+        "type": "select",
+        "label": "Contact",
+        "options": "rpc://listContacts",
+        "mode": "edit",
+        "required": true,
+        "help": "Map a contact ID, for example from Search contacts, or switch off Map to pick a recent contact."
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of activities to return. Leave it empty to return up to 100."
+    }
+]

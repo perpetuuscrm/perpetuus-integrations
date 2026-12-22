@@ -1,0 +1,31 @@
+{
+    "id": "qt1z2x3c4v5b6n7m8l9k0j",
+    "number": "2026-00042",
+    "status": "draft",
+    "items": [
+        {
+            "name": "Monthly plan",
+            "sku": "PLAN-01",
+            "quantity": 3,
+            "periods": 1,
+            "unitPrice": 500,
+            "discountPercent": 0,
+            "total": 1500,
+            "notes": null
+        }
+    ],
+    "subtotal": 1500,
+    "discountType": "fixed",
+    "discountValue": 0,
+    "discountTotal": 0,
+    "total": 1500,
+    "currency": "BRL",
+    "validUntil": "2026-12-31T12:00:00.000Z",
+    "notes": null,
+    "cardId": "cd3f8a1b6c9d2e7f4a0b5c",
+    "cardTitle": "Maria Silva - Website",
+    "contactId": "ct7h2k9q4w1e8r5t3y6u0i",
+    "contactName": "Maria Silva",
+    "createdAt": "2026-12-10T12:00:00.000Z",
+    "updatedAt": "2026-12-10T12:00:00.000Z"
+}

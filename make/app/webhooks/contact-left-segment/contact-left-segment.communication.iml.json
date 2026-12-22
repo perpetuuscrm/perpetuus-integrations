@@ -1,0 +1,15 @@
+{
+    "condition": "{{body.type == 'segment.contact_left' && if(parameters.segmentId, body.data.segment.documentId == parameters.segmentId, true)}}",
+    "output": {
+        "{{...}}": "{{omit(body.data, 'id', 'contactType', 'createdAt', 'updatedAt', 'segmentId', 'segmentName', 'eventId', 'eventAt', 'webhookEventId')}}",
+        "id": "{{body.data.documentId}}",
+        "contactType": "{{switch(body.data.contact_type, 'pessoa', 'person', 'empresa', 'company', 'person', 'person', 'company', 'company')}}",
+        "createdAt": "{{if(body.data.createdAt, parseDate(body.data.createdAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.createdAt)}}",
+        "updatedAt": "{{if(body.data.updatedAt, parseDate(body.data.updatedAt, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.data.updatedAt)}}",
+        "segmentId": "{{body.data.segment.documentId}}",
+        "segmentName": "{{body.data.segment.name}}",
+        "eventId": "{{body.id}}",
+        "eventAt": "{{if(body.timestamp, parseDate(body.timestamp, 'YYYY-MM-DDTHH:mm:ss.SSSZ'), body.timestamp)}}",
+        "webhookEventId": "{{body.id}}"
+    }
+}

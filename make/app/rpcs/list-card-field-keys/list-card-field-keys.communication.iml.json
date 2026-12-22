@@ -1,0 +1,18 @@
+{
+    "url": "/boards/{{parameters.boardId}}/structure",
+    "method": "GET",
+    "qs": {
+        "include": "phases,fields"
+    },
+    "response": {
+        "iterate": {
+            "container": "{{distinct(flatten(map(ifempty(body.data.phases, body.phases), 'fields')), 'slug')}}",
+            "condition": "{{item.slug && item.slug != 'name' && item.type != 'statement' && item.type != 'whatsapp_link'}}"
+        },
+        "limit": 300,
+        "output": {
+            "label": "{{ifempty(item.label, item.slug)}}",
+            "value": "{{item.slug}}"
+        }
+    }
+}

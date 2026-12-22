@@ -1,0 +1,27 @@
+[
+    {
+        "name": "id",
+        "label": "Tag ID",
+        "type": "text"
+    },
+    {
+        "name": "name",
+        "label": "Name",
+        "type": "text"
+    },
+    {
+        "name": "slug",
+        "label": "Slug",
+        "type": "text"
+    },
+    {
+        "name": "color",
+        "label": "Color",
+        "type": "text"
+    },
+    {
+        "name": "boardId",
+        "label": "Board ID",
+        "type": "text"
+    }
+]

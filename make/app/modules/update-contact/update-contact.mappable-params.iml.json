@@ -1,0 +1,106 @@
+[
+    {
+        "name": "contactId",
+        "type": "select",
+        "label": "Contact",
+        "options": "rpc://listContacts",
+        "mode": "edit",
+        "required": true,
+        "help": "Map a contact ID, for example from Search contacts, or switch off Map to pick a recent contact."
+    },
+    {
+        "name": "name",
+        "type": "text",
+        "label": "Name"
+    },
+    {
+        "name": "email",
+        "type": "email",
+        "label": "Email"
+    },
+    {
+        "name": "phone",
+        "type": "text",
+        "label": "Phone",
+        "help": "Any Brazilian format is accepted, for example `(11) 99999-0000`."
+    },
+    {
+        "name": "contactType",
+        "type": "select",
+        "label": "Contact type",
+        "options": [
+            {
+                "label": "Person",
+                "value": "person"
+            },
+            {
+                "label": "Company",
+                "value": "company"
+            }
+        ]
+    },
+    {
+        "name": "cpf",
+        "type": "text",
+        "label": "CPF",
+        "help": "Brazilian individual taxpayer ID. Perpetuus rejects invalid numbers."
+    },
+    {
+        "name": "cnpj",
+        "type": "text",
+        "label": "CNPJ",
+        "help": "Brazilian company taxpayer ID. Perpetuus rejects invalid numbers."
+    },
+    {
+        "name": "address",
+        "type": "text",
+        "label": "Address"
+    },
+    {
+        "name": "city",
+        "type": "text",
+        "label": "City"
+    },
+    {
+        "name": "state",
+        "type": "text",
+        "label": "State"
+    },
+    {
+        "name": "country",
+        "type": "text",
+        "label": "Country"
+    },
+    {
+        "name": "postalCode",
+        "type": "text",
+        "label": "Postal code"
+    },
+    {
+        "name": "customFields",
+        "type": "array",
+        "label": "Custom fields",
+        "spec": [
+            {
+                "name": "key",
+                "type": "text",
+                "label": "Key",
+                "required": true
+            },
+            {
+                "name": "value",
+                "type": "text",
+                "label": "Value",
+                "required": true
+            }
+        ],
+        "help": "Contact custom fields as key and value pairs, for example key `origem` and value `Website`. Every item needs a value, so an empty input never erases what is saved."
+    },
+    {
+        "name": "ownerId",
+        "type": "text",
+        "label": "Owner ID",
+        "advanced": true,
+        "help": "ID of the member responsible for the contact."
+    }
+]

@@ -1,0 +1,15 @@
+{
+    "url": "/boards/{{parameters.boardId}}/structure",
+    "method": "GET",
+    "qs": {
+        "include": "phases,fields,tags"
+    },
+    "response": {
+        "output": {
+            "id": "{{parameters.boardId}}",
+            "phases": "{{ifempty(body.data.phases, body.phases)}}",
+            "fields": "{{distinct(flatten(map(ifempty(body.data.phases, body.phases), 'fields')), 'slug')}}",
+            "tags": "{{ifempty(body.data.tags, body.tags)}}"
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "boardId": "bd1a2b3c4d5e6f7a8b9c0d",
+    "boardName": "Sales",
+    "currency": "BRL",
+    "dateRange": {
+        "from": "2026-12-01T00:00:00.000Z",
+        "to": "2026-12-15T23:59:59.999Z"
+    },
+    "summary": {
+        "totalCards": 42,
+        "totalValue": 63000,
+        "wonCount": 8,
+        "wonValue": 12000,
+        "lostCount": 5,
+        "opportunityValue": 46000,
+        "unassignedCount": 3,
+        "untaggedCount": 10
+    },
+    "phases": [],
+    "assignees": [],
+    "tags": [],
+    "createdByDay": []
+}

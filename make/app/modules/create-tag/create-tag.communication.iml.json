@@ -1,0 +1,35 @@
+{
+    "url": "/boards/{{parameters.boardId}}/tags",
+    "method": "POST",
+    "body": {
+        "data": {
+            "name": "{{parameters.name}}",
+            "color": "{{ifempty(parameters.color, undefined)}}"
+        }
+    },
+    "response": {
+        "error": {
+            "500": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "502": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "503": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            },
+            "504": {
+                "type": "RuntimeError",
+                "message": "[{{statusCode}}] Perpetuus server error (HTTP {{statusCode}}). Try again later. The request was not repeated automatically to avoid duplicates; check Perpetuus before running it again."
+            }
+        },
+        "output": {
+            "{{...}}": "{{omit(body, 'id', 'boardId')}}",
+            "id": "{{body.documentId}}",
+            "boardId": "{{parameters.boardId}}"
+        }
+    }
+}

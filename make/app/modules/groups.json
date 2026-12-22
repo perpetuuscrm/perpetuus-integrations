@@ -4,28 +4,56 @@
         "modules": [
             "watchNewCardsInstant",
             "watchCardsEnteredPhaseInstant",
+            "watchUpdatedCards",
+            "watchCardFieldChanges",
+            "watchCardTagChanges",
+            "watchCardAssigneeChanges",
             "watchNewCards",
             "watchCardsEnteredPhase",
             "searchCards",
             "createCard",
             "moveCard",
-            "addCardTags"
+            "addCardTags",
+            "getCard",
+            "updateCard",
+            "removeCardTags",
+            "addCardComment",
+            "listCardComments",
+            "deleteCard"
         ]
     },
     {
         "label": "Contacts",
         "modules": [
             "watchNewContactsInstant",
+            "watchUpdatedContacts",
+            "watchContactFieldChanges",
+            "watchContactsEnteringSegment",
+            "watchContactsLeavingSegment",
             "watchNewContacts",
             "searchContacts",
-            "upsertContact"
+            "upsertContact",
+            "getContact",
+            "updateContact",
+            "addContactNote",
+            "listContactActivities",
+            "listContactCards",
+            "listSegmentContacts",
+            "deleteContact"
         ]
     },
     {
         "label": "Tasks",
         "modules": [
+            "watchNewTasks",
+            "watchUpdatedTasks",
+            "watchCompletedTasksInstant",
             "watchCompletedTasks",
-            "createTask"
+            "createTask",
+            "getTask",
+            "updateTask",
+            "completeTask",
+            "searchTasks"
         ]
     },
     {
@@ -33,7 +61,37 @@
         "modules": [
             "watchNewMessages",
             "watchMessageStatus",
-            "watchNewConversations"
+            "watchNewConversations",
+            "sendMessage",
+            "sendTemplate",
+            "sendFile",
+            "addConversationNote",
+            "updateConversationStatus",
+            "getConversation",
+            "searchConversations",
+            "listContactConversations",
+            "listMessages"
+        ]
+    },
+    {
+        "label": "Quotes and products",
+        "modules": [
+            "createQuote",
+            "activateQuote",
+            "getQuote",
+            "downloadQuotePdf",
+            "searchQuotes",
+            "createProduct",
+            "searchProducts"
+        ]
+    },
+    {
+        "label": "Boards",
+        "modules": [
+            "searchBoards",
+            "getBoardStructure",
+            "getBoardReport",
+            "createTag"
         ]
     },
     {

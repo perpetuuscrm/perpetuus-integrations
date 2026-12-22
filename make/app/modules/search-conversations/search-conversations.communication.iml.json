@@ -1,0 +1,36 @@
+{
+    "url": "/chat/conversations-enriched",
+    "method": "GET",
+    "qs": {
+        "status": "{{ifempty(parameters.status, 'all')}}",
+        "inbox_id": "{{ifempty(parameters.channelId, undefined)}}",
+        "page": 1
+    },
+    "response": {
+        "limit": "{{ifempty(parameters.limit, 100)}}",
+        "iterate": {
+            "container": "{{body.data}}",
+            "condition": "{{if(item.conversation.id, true, false)}}"
+        },
+        "output": {
+            "{{...}}": "{{omit(item.conversation, 'id', 'channelId', 'unreadCount', 'contactName', 'contactEmail', 'contactPhone', 'cardId', 'cardTitle', 'boardId', 'lastActivityAt', 'createdAt')}}",
+            "id": "{{toString(item.conversation.id)}}",
+            "channelId": "{{toString(item.conversation.inbox_id)}}",
+            "unreadCount": "{{item.conversation.unread_count}}",
+            "contactName": "{{item.conversation.contact.name}}",
+            "contactEmail": "{{item.conversation.contact.email}}",
+            "contactPhone": "{{item.conversation.contact.phone_number}}",
+            "cardId": "{{item.card.documentId}}",
+            "cardTitle": "{{item.card.title}}",
+            "boardId": "{{item.card.board.documentId}}",
+            "lastActivityAt": "{{if(item.conversation.last_activity_at, parseDate(item.conversation.last_activity_at, 'X'), item.conversation.last_activity_at)}}",
+            "createdAt": "{{if(item.conversation.created_at, parseDate(item.conversation.created_at, 'X'), item.conversation.created_at)}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "page": "{{pagination.page}}"
+        },
+        "condition": "{{body.meta.hasMore == true}}"
+    }
+}

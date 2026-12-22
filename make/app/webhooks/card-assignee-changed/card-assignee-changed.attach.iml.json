@@ -1,0 +1,24 @@
+{
+    "url": "/webhook-subscriptions",
+    "method": "POST",
+    "body": {
+        "url": "{{webhook.url}}",
+        "events": [
+            "card.assignee_changed"
+        ],
+        "boardId": "{{ifempty(parameters.boardId, undefined)}}",
+        "origin": "make",
+        "description": "Make: Watch card assignee changes"
+    },
+    "response": {
+        "data": {
+            "externalHookId": "{{body.data.id}}"
+        }
+    },
+    "log": {
+        "sanitize": [
+            "request.headers.authorization",
+            "response.body.data.secret"
+        ]
+    }
+}

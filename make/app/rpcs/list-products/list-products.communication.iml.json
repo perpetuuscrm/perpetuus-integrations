@@ -1,0 +1,24 @@
+{
+    "url": "/products",
+    "method": "GET",
+    "qs": {
+        "filters[active]": "true",
+        "sort": "name:asc",
+        "pagination[page]": 1,
+        "pagination[pageSize]": 100
+    },
+    "response": {
+        "iterate": "{{body.data}}",
+        "limit": 300,
+        "output": {
+            "label": "{{item.name}} ({{item.sku}})",
+            "value": "{{item.documentId}}"
+        }
+    },
+    "pagination": {
+        "qs": {
+            "pagination[page]": "{{pagination.page}}"
+        },
+        "condition": "{{body.meta.pagination.page < body.meta.pagination.pageCount}}"
+    }
+}

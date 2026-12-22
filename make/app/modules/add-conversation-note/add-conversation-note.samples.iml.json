@@ -1,0 +1,11 @@
+{
+    "id": "98765",
+    "conversationId": "1234",
+    "content": "Olá! Quero saber mais sobre o plano.",
+    "direction": "incoming",
+    "private": false,
+    "status": "sent",
+    "senderName": "Maria Silva",
+    "attachments": [],
+    "createdAt": "2026-12-10T12:05:00.000Z"
+}

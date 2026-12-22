@@ -6,7 +6,7 @@ VS Code (`makecomapp.json` plus one file per component code).
 
 The operations, field names and outputs follow the shared [v1 contract](../docs/v1-contract.md),
 so they match the n8n and Zapier connectors. Make-specific choices are listed in the contract
-(§3.2, §5.6, §6.2 and §7 platform notes).
+(§3.2, §5.6, §5.12, §6.2, §7 and §11.4).
 
 ## Contents
 
@@ -32,7 +32,7 @@ make/
 │   ├── connections/perpetuus/            ← API key connection (communication + params)
 │   ├── rpcs/<rpc>/                       ← dropdowns and dynamic fields (communication + params)
 │   └── modules/
-│       ├── groups.json                   ← module groups (Cards, Contacts, Tasks, Other)
+│       ├── groups.json                   ← module groups
 │       └── <module>/                     ← communication, epoch (triggers), static-params,
 │                                           mappable-params, interface, samples
 ├── docs/test-scenarios.md                ← scenarios required by the Make app review
@@ -71,10 +71,59 @@ blocked for external developers and needs a separate request to Make.
 | Tasks | `createTask` | Create a task | Action (create) | `createTask` | `POST /tasks` |
 | Contacts | `searchContacts` | Search contacts | Search | `findContact` | `GET /contacts` |
 | Cards | `searchCards` | Search cards | Search | `findCard` | `GET /boards/{boardId}/cards` |
+| Cards | `watchUpdatedCards` | Watch updated cards | Instant trigger (webhook `cardUpdated`) | `cardUpdated` | attach/detach (`card.updated`) |
+| Cards | `watchCardFieldChanges` | Watch card field changes | Instant trigger (webhook `cardFieldUpdated`) | `cardFieldUpdated` | attach/detach (`card.field_updated`) |
+| Cards | `watchCardTagChanges` | Watch card tag changes | Instant trigger (webhook `cardTagsChanged`) | `cardTagsChanged` | attach/detach (`card.tags_changed`) |
+| Cards | `watchCardAssigneeChanges` | Watch card assignee changes | Instant trigger (webhook `cardAssigneeChanged`) | `cardAssigneeChanged` | attach/detach (`card.assignee_changed`) |
+| Cards | `getCard` | Get a card | Action (read) | `getCard` | `GET /boards/{boardId}/cards/{cardId}` |
+| Cards | `updateCard` | Update a card | Action (update) | `updateCard` | `PUT` on the card + `GET` |
+| Cards | `removeCardTags` | Remove tags from a card | Action (update) | `removeCardTags` | `GET` on the tags + `PUT` + `GET` |
+| Cards | `addCardComment` | Add a comment to a card | Action (create) | `addCardComment` | `POST /comments` |
+| Cards | `listCardComments` | List comments of a card | Search | `findCardComments` | `GET /comments` |
+| Contacts | `watchUpdatedContacts` | Watch updated contacts | Instant trigger (webhook `contactUpdated`) | `contactUpdated` | attach/detach (`contact.updated`) |
+| Contacts | `watchContactFieldChanges` | Watch contact field changes | Instant trigger (webhook `contactFieldUpdated`) | `contactFieldUpdated` | attach/detach (`contact.field_updated`) |
+| Contacts | `watchContactsEnteringSegment` | Watch contacts entering a segment | Instant trigger (webhook `contactEnteredSegment`) | `contactEnteredSegment` | attach/detach (`segment.contact_entered`) |
+| Contacts | `watchContactsLeavingSegment` | Watch contacts leaving a segment | Instant trigger (webhook `contactLeftSegment`) | `contactLeftSegment` | attach/detach (`segment.contact_left`) |
+| Contacts | `getContact` | Get a contact | Action (read) | `getContact` | `GET /contacts/{id}` |
+| Contacts | `updateContact` | Update a contact | Action (update) | `updateContact` | `PUT /contacts/{id}` + `GET` |
+| Contacts | `addContactNote` | Add a note to a contact | Action (create) | `addContactNote` | `POST /contact-activities/note` |
+| Contacts | `listContactActivities` | List activities of a contact | Search | `findContactActivities` | `GET /contact-activities?contactId=` |
+| Contacts | `listContactCards` | List cards of a contact | Search | `findContactCards` | `GET /contacts/{id}/linked-cards` |
+| Contacts | `listSegmentContacts` | List contacts of a segment | Search | `findSegmentContacts` | `POST /segments/{id}/resolve` |
+| Tasks | `watchNewTasks` | Watch new tasks | Instant trigger (webhook `taskCreated`) | `taskCreated` | attach/detach (`task.created`) |
+| Tasks | `watchUpdatedTasks` | Watch updated tasks | Instant trigger (webhook `taskUpdated`) | `taskUpdated` | attach/detach (`task.updated`) |
+| Tasks | `watchCompletedTasksInstant` | Watch completed tasks (instant) | Instant trigger (webhook `taskCompleted`) | `taskCompleted` | attach/detach (`task.completed`) |
+| Tasks | `getTask` | Get a task | Action (read) | `getTask` | `GET /tasks/{id}` |
+| Tasks | `updateTask` | Update a task | Action (update) | `updateTask` | `PUT /tasks/{id}` |
+| Tasks | `completeTask` | Complete a task | Action (update) | `completeTask` | `PUT /tasks/{id}` with the done status |
+| Tasks | `searchTasks` | Search tasks | Search | `findTask` | `GET /tasks` |
+| Conversations | `sendMessage` | Send a WhatsApp message | Action (create) | `sendMessage` | see contract §11.3 |
+| Conversations | `sendTemplate` | Send a WhatsApp template | Action (create) | `sendTemplate` | see contract §11.3 |
+| Conversations | `sendFile` | Send a WhatsApp file | Action (create) | `sendFile` | `POST /chat/conversations/{id}/messages/attachments` |
+| Conversations | `addConversationNote` | Add a note to a conversation | Action (create) | `addConversationNote` | `POST /chat/conversations/{id}/messages` with `private: true` |
+| Conversations | `updateConversationStatus` | Update the status of a conversation | Action (update) | `updateConversationStatus` | `POST /chat/conversations/{id}/status` + `GET` |
+| Conversations | `getConversation` | Get a conversation | Action (read) | `getConversation` | `GET /chat/conversations/{id}` |
+| Conversations | `searchConversations` | Search conversations | Search | `findConversation` | `GET /chat/conversations-enriched` |
+| Conversations | `listContactConversations` | List conversations of a contact | Search | `findContactConversations` | `GET /chat/contacts/{id}/conversations` |
+| Conversations | `listMessages` | List messages of a conversation | Search | `findMessages` | `GET /chat/conversations/{id}/messages` (paged with `before`) |
+| Quotes and products | `createQuote` | Create a quote | Action (create) | `createQuote` | `POST /quotes` + `GET` |
+| Quotes and products | `activateQuote` | Activate a quote | Action (update) | `activateQuote` | `POST /quotes/{id}/activate` + `GET` |
+| Quotes and products | `getQuote` | Get a quote | Action (read) | `getQuote` | `GET /quotes/{id}` |
+| Quotes and products | `downloadQuotePdf` | Download the PDF of a quote | Action (read) | `downloadQuotePdf` | `GET /quotes/{id}/pdf` |
+| Quotes and products | `searchQuotes` | Search quotes | Search | `findQuote` | `GET /quotes` |
+| Quotes and products | `createProduct` | Create a product | Action (create) | `createProduct` | `POST /products` |
+| Quotes and products | `searchProducts` | Search products | Search | `findProduct` | `GET /products` |
+| Boards | `searchBoards` | Search boards | Search | `findBoard` | `GET /boards` |
+| Boards | `getBoardStructure` | Get the structure of a board | Action (read) | `getBoardStructure` | `GET /boards/{boardId}/structure` |
+| Boards | `getBoardReport` | Get the report of a board | Action (read) | `getBoardReport` | `GET /boards/{boardId}/report` |
+| Boards | `createTag` | Create a tag | Action (create) | `createTag` | `POST /boards/{boardId}/tags` |
+| Cards | `deleteCard` | Delete a card | Action (delete) | `deleteCard` | `DELETE /boards/{boardId}/cards/{cardId}` |
+| Contacts | `deleteContact` | Delete a contact | Action (delete) | `deleteContact` | `DELETE /contacts/{id}` (refused while it has cards) |
 | Other | `makeApiCall` | Make an API call | Universal | — | any route under `https://api.perpetuus.com.br/api` |
 
 RPCs: `listBoards`, `listPhases`, `listTags`, `listMembers`, `listCards`, `listContacts`
-(option lists, up to 300 items with pagination), `listTaskStatuses` (the `taskStatuses` of
+`listChannels`, `listTemplates`, `listConversations`, `listTasks`, `listQuotes`, `listProducts`,
+`listSegments` (option lists, up to 300 items with pagination), `listCardFieldKeys` (custom field slugs), `listTaskStatuses` (the `taskStatuses` of
 `GET /boards/{boardId}`, for the Status of **Create a task**) and `listCardFields` (dynamic fields).
 
 Input names are the contract's (`boardId`, `phaseId`, `tagIds`, `contactType`…). Following the
@@ -112,13 +161,28 @@ tapped button or list option in `interactiveReply` (empty for a plain message).
 
 Make does not expose the raw request body to custom apps, so the `X-Perpetuus-Signature` HMAC
 cannot be checked here; the webhook relies on Make's unique, unguessable URL. The polling modules
-are unchanged and remain available (Task Completed is polling only).
+are unchanged and remain available.
+
+The update, task and segment triggers (contract §5.12) use the delivery id as `eventId`, because the
+same record changes many times. **Changed field**, **Field** and **Segment** are checked in the webhook
+`condition`. Writing the same value again never fires an update event. A workflow that writes a value that is
+different every time (such as the current time) to the same record triggers itself: filter by field.
+
+### WhatsApp, quotes and updates
+
+- **Send a WhatsApp message** and **Send a WhatsApp template** go to a conversation, or to a contact
+  in a channel (the latest conversation there, or a new one). Free text is only delivered within 24
+  hours of the last message of the contact; after that, use a template. Sends are never retried.
+- **Create a quote** needs the name and the unit price of every item (Make cannot look up the product
+  per item).
+- **Update a card** changes custom fields through the **Custom fields** list (slug and value), so an
+  empty input never erases what is on the card. **Clear** empties the listed card fields.
 
 ## Connection
 
 - **API key** (`apiKey`, password, required): a Perpetuus key `ppt_…` with `crm:write` (it includes
-  `crm:read`). "Watch new messages" also needs `chat:read` (or `chat:write`); the help of the
-  field says so. In Perpetuus: **Settings → API Tokens e MCP → Conectar sua IA (MCP) → Conectar
+  `crm:read`). The WhatsApp conversation modules also need `chat:write` (it includes `chat:read`); the
+  help of the field says so. In Perpetuus: **Settings → API Tokens e MCP → Conectar sua IA (MCP) → Conectar
   editor → Conectar novo editor**.
 - The API address is fixed (`https://api.perpetuus.com.br/api`) in the Base and the connection; it
   is not a connection parameter, so a stored key can only be sent to Perpetuus.
@@ -142,7 +206,7 @@ Strapi's `$gte`. Make keeps the last date and ID and drops what it already retur
 Because the phase timestamp is part of the ID, a card that comes back to the same phase triggers
 again. **Choose where to start** (epoch) offers *From now on*, *Since specific date*, *All* and a
 list of the last 300 items. The `limit` (required, default 10) caps the bundles per run; Make keeps
-the rest for the next run. Same limitations as the other connectors: no webhooks yet, only the
+the rest for the next run. Same limitations as the other connectors: only the
 current phase is seen if a card crosses several phases between runs, and a reopened task does not
 trigger again.
 
@@ -275,7 +339,7 @@ From [Make's app review prerequisites](https://developers.make.com/custom-apps-d
 
 - [x] Base and connection sanitize the API key (`request.headers.authorization`).
 - [x] The Attach request of each webhook also sanitizes the signing secret (`response.body.data.secret`).
-- [x] The four webhooks use the Perpetuus CRM connection, so Attach and Detach send the API key.
+- [x] The webhooks use the Perpetuus CRM connection, so Attach and Detach send the API key.
 - [x] Base and connection handle errors with clear messages and the right error types.
 - [x] Base and connection use the production API (`https://api.perpetuus.com.br/api`); the
       connection validates the key on `/auth/token-info` and a wrong key fails.

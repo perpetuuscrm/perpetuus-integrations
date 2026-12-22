@@ -1,0 +1,80 @@
+[
+    {
+        "name": "query",
+        "type": "text",
+        "label": "Name contains"
+    },
+    {
+        "name": "boardId",
+        "type": "select",
+        "label": "Board",
+        "required": false,
+        "options": {
+            "store": "rpc://listBoards",
+            "nested": [
+                {
+                    "name": "cardId",
+                    "type": "select",
+                    "label": "Card",
+                    "options": "rpc://listCards",
+                    "mode": "edit",
+                    "required": false,
+                    "help": "Map the card ID from a previous module, or switch off Map to pick a recent card of the selected board."
+                },
+                {
+                    "name": "assigneeId",
+                    "type": "select",
+                    "label": "Assignee",
+                    "options": "rpc://listMembers"
+                },
+                {
+                    "name": "status",
+                    "type": "select",
+                    "label": "Status",
+                    "options": "rpc://listTaskStatuses"
+                }
+            ]
+        },
+        "help": "Leave empty to search in every board."
+    },
+    {
+        "name": "priority",
+        "type": "select",
+        "label": "Priority",
+        "options": [
+            {
+                "label": "Low",
+                "value": "low"
+            },
+            {
+                "label": "Medium",
+                "value": "medium"
+            },
+            {
+                "label": "High",
+                "value": "high"
+            },
+            {
+                "label": "Urgent",
+                "value": "urgent"
+            }
+        ]
+    },
+    {
+        "name": "dueAfter",
+        "type": "date",
+        "label": "Due after"
+    },
+    {
+        "name": "dueBefore",
+        "type": "date",
+        "label": "Due before"
+    },
+    {
+        "name": "limit",
+        "type": "uinteger",
+        "label": "Limit",
+        "default": 10,
+        "help": "Maximum number of tasks to return. Leave it empty to return up to 100."
+    }
+]

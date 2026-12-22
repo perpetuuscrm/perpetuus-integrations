@@ -1,0 +1,10 @@
+[
+    {
+        "name": "segmentId",
+        "type": "select",
+        "label": "Segment",
+        "required": false,
+        "options": "rpc://listSegments",
+        "help": "Only this segment. Leave it empty to watch every segment. Segments are recalculated on a schedule, so the trigger can take up to 6 hours."
+    }
+]
