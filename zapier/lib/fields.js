@@ -78,6 +78,45 @@ const descriptionField = (overrides = {}) => ({
   ...overrides,
 });
 
+const taskField = (overrides = {}) => ({
+  key: 'taskId',
+  label: 'Task',
+  required: true,
+  dynamic: 'taskList.id.name',
+  search: 'findTask.id',
+  helpText: 'The task to change. Pick an open one or map a task ID from a previous step.',
+  ...overrides,
+});
+
+const conversationField = (overrides = {}) => ({
+  key: 'conversationId',
+  label: 'Conversation',
+  required: true,
+  dynamic: 'conversationList.id.name',
+  search: 'findConversation.id',
+  helpText: 'An open conversation, or the conversation ID of a previous step such as New Message.',
+  ...overrides,
+});
+
+const channelField = (overrides = {}) => ({
+  key: 'channelId',
+  label: 'WhatsApp Channel',
+  required: false,
+  dynamic: 'channelList.id.name',
+  helpText: 'A WhatsApp number connected to Perpetuus.',
+  ...overrides,
+});
+
+const quoteField = (overrides = {}) => ({
+  key: 'quoteId',
+  label: 'Quote',
+  required: true,
+  dynamic: 'quoteList.id.name',
+  search: 'findQuote.id',
+  helpText: 'A recent quote, or the quote ID of a previous step such as Create Quote.',
+  ...overrides,
+});
+
 module.exports = {
   boardField,
   phaseField,
@@ -87,4 +126,8 @@ module.exports = {
   assigneesField,
   dueDateField,
   descriptionField,
+  taskField,
+  conversationField,
+  channelField,
+  quoteField,
 };

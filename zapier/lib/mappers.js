@@ -3,7 +3,7 @@
 /**
  * Maps raw Perpetuus (Strapi) payloads to the flat, stable output objects of the v1 contract
  * (docs/v1-contract.md §4). Every key is always present; missing values become null.
- * Ported from n8n/nodes/Perpetuus/shared/mappers.ts.
+ * Ported from n8n-nodes-perpetuus: nodes/Perpetuus/shared/mappers.ts.
  */
 
 function isObject(value) {
@@ -209,6 +209,9 @@ function compact(input) {
 
 module.exports = {
   isObject,
+  str,
+  num,
+  relationList,
   unwrapOne,
   unwrapList,
   pageCountOf,

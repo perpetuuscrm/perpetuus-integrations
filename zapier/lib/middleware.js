@@ -26,14 +26,16 @@ function resolveBaseUrl(z, raw) {
   return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
 }
 
-/** Adds the base URL to relative paths and the Bearer header with the API key. */
+/**
+ * Adds the base URL to relative paths and the Bearer header with the API key. An absolute URL is
+ * another site (the file of Send File): it never receives the key.
+ */
 function addAuthHeader(request, z, bundle) {
   const authData = bundle.authData || {};
-  if (typeof request.url === 'string' && request.url.startsWith('/')) {
-    request.url = `${resolveBaseUrl(z, authData.baseUrl)}${request.url}`;
-  }
+  if (typeof request.url === 'string' && !request.url.startsWith('/')) return request;
+  request.url = `${resolveBaseUrl(z, authData.baseUrl)}${request.url}`;
   request.headers = request.headers || {};
-  request.headers.Accept = 'application/json';
+  request.headers.Accept = request.headers.Accept || 'application/json';
   const apiKey = String(authData.apiKey ?? '').trim();
   if (apiKey) request.headers.Authorization = `Bearer ${apiKey}`;
   // Our afterResponse turns 429 into a ThrottledError with the canonical message.

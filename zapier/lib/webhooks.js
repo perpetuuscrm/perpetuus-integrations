@@ -2,7 +2,7 @@
 
 /**
  * REST Hook triggers on the Perpetuus outgoing webhooks (PRD-010, docs/v1-contract.md §5.7).
- * Ported from n8n/nodes/Perpetuus/shared/webhooks.ts.
+ * Ported from n8n-nodes-perpetuus: nodes/Perpetuus/shared/webhooks.ts.
  *
  * - performSubscribe: `POST /webhook-subscriptions` `{ url: bundle.targetUrl, events, boardId?,
  *   origin: 'zapier', description }`. Zapier keeps the response (id + signing secret) in
@@ -15,7 +15,7 @@
  */
 const crypto = require('crypto');
 
-const { isObject, toCard, toContact, unwrapList, unwrapOne } = require('./mappers');
+const { isObject, toCard, toContact, toTask, unwrapList, unwrapOne } = require('./mappers');
 
 const enc = encodeURIComponent;
 
@@ -27,7 +27,23 @@ const WEBHOOK_EVENTS = {
   newMessage: ['message.received'],
   messageStatusUpdated: ['message.status_updated'],
   conversationCreated: ['conversation.created'],
+  cardUpdated: ['card.updated'],
+  cardFieldUpdated: ['card.field_updated'],
+  cardTagsChanged: ['card.tags_changed'],
+  cardAssigneeChanged: ['card.assignee_changed'],
+  contactUpdated: ['contact.updated'],
+  contactFieldUpdated: ['contact.field_updated'],
+  taskCreated: ['task.created'],
+  taskUpdated: ['task.updated'],
+  taskCompleted: ['task.completed'],
+  contactEnteredSegment: ['segment.contact_entered'],
+  contactLeftSegment: ['segment.contact_left'],
 };
+
+/** Contact and segment events belong to the organization: the API ignores a board filter. */
+function acceptsBoard(event) {
+  return !WEBHOOK_EVENTS[event].every((type) => /^(contact|segment)\./.test(type));
+}
 
 /** Deliveries older than this (by X-Perpetuus-Timestamp) are rejected as replays. */
 const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -52,7 +68,7 @@ function toSubscription(payload) {
 async function subscribe(client, { url, event, boardId, origin = 'zapier', description }) {
   const body = { url, events: WEBHOOK_EVENTS[event], origin };
   const board = String(boardId ?? '').trim();
-  if (board && event !== 'newContact') body.boardId = board;
+  if (board && acceptsBoard(event)) body.boardId = board;
   if (description) body.description = String(description).slice(0, 500);
   const subscription = toSubscription(
     await client.request('POST', '/webhook-subscriptions', { body }),
@@ -256,11 +272,89 @@ function toResult(entity, entityKey, eventId, eventAt, envelope, extra = {}) {
   };
 }
 
+const list = (value) => (Array.isArray(value) ? value : []).filter(isObject);
+const pluck = (value, key) => list(value).map((item) => str(item[key])).filter(Boolean);
+const strings = (value) => (Array.isArray(value) ? value.map(String) : []);
+
+/** Flat keys that say what changed, on top of the card, contact or task. */
+function changeKeys(event, data) {
+  const field = isObject(data.field) ? data.field : {};
+  const segment = isObject(data.segment) ? data.segment : {};
+  const board = isObject(data.board) ? data.board : {};
+  switch (event) {
+    case 'cardUpdated':
+      return { changedFields: strings(data.changedFields) };
+    case 'contactUpdated':
+      return { changedFields: strings(data.changedFields), changes: list(data.changes) };
+    case 'cardFieldUpdated':
+    case 'contactFieldUpdated':
+      return {
+        fieldSlug: str(field.slug),
+        fieldSource: str(field.source),
+        oldValue: field.oldValue ?? null,
+        newValue: field.newValue ?? null,
+      };
+    case 'cardTagsChanged':
+      return {
+        addedTagIds: pluck(data.addedTags, 'documentId'),
+        addedTagNames: pluck(data.addedTags, 'name'),
+        removedTagIds: pluck(data.removedTags, 'documentId'),
+        removedTagNames: pluck(data.removedTags, 'name'),
+      };
+    case 'cardAssigneeChanged':
+      return {
+        addedAssigneeIds: pluck(data.addedAssignees, 'documentId'),
+        addedAssigneeEmails: pluck(data.addedAssignees, 'email'),
+        removedAssigneeIds: pluck(data.removedAssignees, 'documentId'),
+        removedAssigneeEmails: pluck(data.removedAssignees, 'email'),
+      };
+    case 'taskCreated':
+    case 'taskCompleted':
+      return { boardId: str(board.documentId) };
+    case 'taskUpdated':
+      return { boardId: str(board.documentId), changedFields: strings(data.changedFields) };
+    case 'contactEnteredSegment':
+    case 'contactLeftSegment':
+      return { segmentId: str(segment.documentId), segmentName: str(segment.name) };
+    default:
+      return {};
+  }
+}
+
+/**
+ * Result of the update, task and segment triggers. The same record changes many times, so the
+ * event is identified by the delivery envelope, not by the record.
+ */
+function toChangeResult(event, envelope, { board, changedFields, fieldSlug, segmentId }) {
+  const { type, data } = envelope;
+  let entity;
+  let entityKey = 'contactId';
+  if (type.startsWith('card.')) {
+    entity = toCard(data, board ?? undefined);
+    entityKey = 'cardId';
+  } else if (type.startsWith('task.')) {
+    entity = toTask(data);
+    entityKey = 'taskId';
+  } else {
+    entity = toContact(data);
+  }
+  const extra = changeKeys(event, data);
+  const slug = str(String(fieldSlug ?? '').trim());
+  const segment = str(String(segmentId ?? '').trim());
+  const wanted = strings(changedFields).filter(Boolean);
+
+  if (board && acceptsBoard(event) && (extra.boardId ?? entity.boardId ?? null) !== board) return undefined;
+  if (slug && extra.fieldSlug !== slug) return undefined;
+  if (segment && extra.segmentId !== segment) return undefined;
+  if (wanted.length && !strings(extra.changedFields).some((field) => wanted.includes(field))) return undefined;
+  return toResult(entity, entityKey, envelope.id || entity.id, envelope.timestamp ?? entity.updatedAt, envelope, extra);
+}
+
 /**
  * The result for one delivery, or undefined when it does not match the trigger (ping, other
- * event, other board or phase).
+ * event, or one left out by the board, phase, field or segment filter).
  */
-function toWebhookResult(event, envelope, { boardId, phaseId } = {}) {
+function toWebhookResult(event, envelope, { boardId, phaseId, changedFields, fieldSlug, segmentId } = {}) {
   if (!WEBHOOK_EVENTS[event] || !WEBHOOK_EVENTS[event].includes(envelope.type)) return undefined;
   const data = envelope.data;
   const board = str(String(boardId ?? '').trim());
@@ -290,6 +384,10 @@ function toWebhookResult(event, envelope, { boardId, phaseId } = {}) {
     if (board && conversation.boardId !== board) return undefined;
     const eventId = conversation.id ?? envelope.id;
     return toResult(conversation, 'conversationId', eventId, conversation.createdAt ?? envelope.timestamp, envelope);
+  }
+
+  if (event !== 'newCard' && event !== 'cardEnteredPhase') {
+    return toChangeResult(event, envelope, { board, changedFields, fieldSlug, segmentId });
   }
 
   const card = toCard(data, board ?? undefined);
@@ -324,6 +422,7 @@ async function fetchSamples(client, type) {
 
 module.exports = {
   WEBHOOK_EVENTS,
+  acceptsBoard,
   SIGNATURE_TOLERANCE_SECONDS,
   subscribe,
   unsubscribe,

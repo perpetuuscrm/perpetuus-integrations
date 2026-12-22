@@ -6,8 +6,11 @@
  */
 const { createClient } = require('../lib/client');
 const { DROPDOWN_PAGE_SIZE, MAX_PAGE_SIZE } = require('../lib/constants');
+const { findConversations, listChannels, listTemplates } = require('../lib/conversations');
+const { findTasks, listSegments, listTaskStatuses } = require('../lib/crm');
 const { unwrapList } = require('../lib/mappers');
 const { getBoardStructure, listBoardMembers } = require('../lib/operations');
+const { findProducts, findQuotes } = require('../lib/quotes');
 
 const enc = encodeURIComponent;
 
@@ -149,4 +152,147 @@ const cardList = hidden(
   { canPaginate: true },
 );
 
-module.exports = { boardList, phaseList, tagList, memberList, contactList, cardList };
+// GET /boards/{boardId}: task statuses are free text configured per board
+const taskStatusList = hidden(
+  'taskStatusList',
+  'Task Status',
+  'Triggers when a task status is added to a board. Lists the statuses for dropdowns.',
+  async (z, bundle) => {
+    const boardId = boardIdOf(bundle);
+    if (!boardId || currentPage(bundle) > 0) return [];
+    const statuses = await listTaskStatuses(createClient(z), boardId);
+    return statuses.map((status) => ({ id: status, name: status }));
+  },
+  { id: 'pending', name: 'pending' },
+);
+
+// GET /chat-channels: `id` is the number the conversation routes use
+const channelList = hidden(
+  'channelList',
+  'Channel',
+  'Triggers when a WhatsApp channel is added. Lists the channels for dropdowns.',
+  async (z, bundle) => {
+    if (currentPage(bundle) > 0) return [];
+    const channels = await listChannels(createClient(z));
+    return channels.map((channel) => ({ id: channel.id, name: channel.name }));
+  },
+  { id: '7', name: 'WhatsApp Vendas' },
+);
+
+// GET /chat-channels/{documentId}/templates, approved only
+const templateList = hidden(
+  'templateList',
+  'Template',
+  'Triggers when a WhatsApp template is approved. Lists the templates for dropdowns.',
+  async (z, bundle) => {
+    const channelId = String(bundle.inputData?.channelId ?? '').trim();
+    if (!channelId || channelId.includes('{{') || currentPage(bundle) > 0) return [];
+    const templates = await listTemplates(createClient(z), channelId);
+    return templates.map((template) => ({
+      id: template.key,
+      name: `${template.name} (${template.language})`,
+    }));
+  },
+  { id: 'welcome|pt_BR', name: 'welcome (pt_BR)' },
+);
+
+// GET /products, active only
+const productList = hidden(
+  'productList',
+  'Product',
+  'Triggers when a product is added. Lists the products for dropdowns.',
+  async (z, bundle) => {
+    if (currentPage(bundle) > 0) return [];
+    const products = await findProducts(createClient(z), { onlyActive: true, limit: 200 });
+    return products.map((product) => ({
+      id: product.id,
+      name: product.sku ? `${product.name} (${product.sku})` : String(product.name),
+    }));
+  },
+  { id: 'pd4r5t6y7u8i9o0p1a2s3d', name: 'Monthly plan (PLAN-01)' },
+);
+
+// GET /segments
+const segmentList = hidden(
+  'segmentList',
+  'Segment',
+  'Triggers when a segment is added. Lists the segments for dropdowns.',
+  async (z, bundle) => {
+    if (currentPage(bundle) > 0) return [];
+    const segments = await listSegments(createClient(z));
+    return segments.map((segment) => ({ id: segment.value, name: segment.name }));
+  },
+  { id: 'sg6h7j8k9l0q1w2e3r4t5y', name: 'Customers of São Paulo' },
+);
+
+// GET /tasks, earliest due date first
+const taskList = hidden(
+  'taskList',
+  'Task Option',
+  'Triggers when a task is added. Lists the tasks for dropdowns.',
+  async (z, bundle) => {
+    if (currentPage(bundle) > 0) return [];
+    const tasks = await findTasks(createClient(z), {
+      boardId: boardIdOf(bundle) || undefined,
+      onlyOpen: true,
+      limit: MAX_PAGE_SIZE,
+    });
+    return tasks.map((task) => ({
+      id: task.id,
+      name: task.cardTitle ? `${task.name} (${task.cardTitle})` : String(task.name),
+    }));
+  },
+  { id: 'tk2w4e6r8t0y1u3i5o7p9a', name: 'Send the proposal (Maria Silva - Website)' },
+);
+
+// GET /chat/conversations-enriched, open ones
+const conversationList = hidden(
+  'conversationList',
+  'Conversation Option',
+  'Triggers when a conversation is opened. Lists the open conversations for dropdowns.',
+  async (z, bundle) => {
+    if (currentPage(bundle) > 0) return [];
+    const conversations = await findConversations(createClient(z), {
+      status: 'open',
+      limit: DROPDOWN_PAGE_SIZE,
+    });
+    return conversations.map((conversation) => ({
+      id: conversation.id,
+      name: `${conversation.contactName ?? conversation.contactPhone ?? 'Contact'} (${conversation.id})`,
+    }));
+  },
+  { id: '1234', name: 'Maria Silva (1234)' },
+);
+
+// GET /quotes, newest first
+const quoteList = hidden(
+  'quoteList',
+  'Quote Option',
+  'Triggers when a quote is added. Lists the quotes for dropdowns.',
+  async (z, bundle) => {
+    if (currentPage(bundle) > 0) return [];
+    const quotes = await findQuotes(createClient(z), { limit: DROPDOWN_PAGE_SIZE });
+    return quotes.map((quote) => ({
+      id: quote.id,
+      name: [quote.number, quote.cardTitle ?? quote.contactName].filter(Boolean).join(' - '),
+    }));
+  },
+  { id: 'qt1z2x3c4v5b6n7m8l9k0j', name: '2026-0042 - Maria Silva - Website' },
+);
+
+module.exports = {
+  boardList,
+  phaseList,
+  tagList,
+  memberList,
+  contactList,
+  cardList,
+  taskStatusList,
+  channelList,
+  templateList,
+  productList,
+  segmentList,
+  taskList,
+  conversationList,
+  quoteList,
+};

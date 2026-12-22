@@ -38,18 +38,21 @@ const signedRaw = (body, secret = 'whsec_x', ts = Math.floor(Date.now() / 1000))
   },
 });
 
+const CHANGE_KEYS = [
+  'cardUpdated', 'cardFieldUpdated', 'cardTagsChanged', 'cardAssigneeChanged', 'contactUpdated', 'contactFieldUpdated',
+  'taskCreated', 'taskUpdated', 'taskCompletedInstant', 'contactEnteredSegment', 'contactLeftSegment',
+];
+
 describe('instant triggers: definitions', () => {
   it('adds hook triggers with new keys and hides the polling ones (existing Zaps keep them)', () => {
-    for (const key of ['newCardInstant', 'cardEnteredPhaseInstant', 'newContactInstant', 'newMessage', 'messageStatusUpdated', 'conversationCreated']) {
+    for (const key of ['newCardInstant', 'cardEnteredPhaseInstant', 'newContactInstant', 'newMessage', 'messageStatusUpdated', 'conversationCreated', ...CHANGE_KEYS]) {
       expect(op(key).type).toBe('hook');
       expect(App.triggers[key].display.hidden).toBeUndefined();
     }
-    for (const key of ['newCard', 'cardEnteredPhase', 'newContact']) {
+    for (const key of ['newCard', 'cardEnteredPhase', 'newContact', 'taskCompleted']) {
       expect(op(key).type).toBe('polling');
       expect(App.triggers[key].display.hidden).toBe(true);
     }
-    expect(op('taskCompleted').type).toBe('polling');
-    expect(App.triggers.taskCompleted.display.hidden).toBeUndefined();
   });
 });
 
@@ -289,5 +292,73 @@ describe('verifySignature', () => {
     });
     const plain = toWebhookResult('newMessage', parseEnvelope(delivery('message.received', { ...base, interactiveReply: null })));
     expect(plain).toMatchObject({ interactiveReplyId: null, interactiveReplyTitle: null, interactiveReplyType: null });
+  });
+});
+
+describe('update, task and segment triggers', () => {
+  const contactData = { documentId: 'ct1', name: 'Maria', contact_type: 'person', customFields: {}, updatedAt: '2026-11-16T12:00:00.000Z' };
+  const taskData = {
+    documentId: 'tk1',
+    name: 'Call',
+    taskStatus: 'pending',
+    card: { documentId: 'card1', title: 'Maria' },
+    board: { documentId: 'b1', name: 'Sales' },
+    assignees: [{ documentId: 'mb1', username: 'joao', email: 'j@example.com' }],
+  };
+  const perform = (key, type, data, inputData = {}) =>
+    run(key, 'perform', inputData, { subscribeData: { id: 'sub1' }, cleanedRequest: delivery(type, data) });
+
+  it('the static sample has the keys of a real result, and every sample key is labelled', async () => {
+    const field = { slug: 'origem', source: 'custom', oldValue: 'a', newValue: 'b' };
+    const ref = [{ documentId: 'x1', name: 'X', email: 'x@example.com' }];
+    const segment = { documentId: 'sg1', name: 'VIP' };
+    const cases = {
+      cardUpdated: ['card.updated', cardData({ changedFields: ['title'] })],
+      cardFieldUpdated: ['card.field_updated', cardData({ field })],
+      cardTagsChanged: ['card.tags_changed', cardData({ addedTags: ref, removedTags: ref })],
+      cardAssigneeChanged: ['card.assignee_changed', cardData({ addedAssignees: ref, removedAssignees: ref })],
+      contactUpdated: ['contact.updated', { ...contactData, changedFields: ['city'], changes: [field] }],
+      contactFieldUpdated: ['contact.field_updated', { ...contactData, field }],
+      taskCreated: ['task.created', taskData],
+      taskUpdated: ['task.updated', { ...taskData, changedFields: ['name'] }],
+      taskCompletedInstant: ['task.completed', taskData],
+      contactEnteredSegment: ['segment.contact_entered', { ...contactData, segment }],
+      contactLeftSegment: ['segment.contact_left', { ...contactData, segment }],
+    };
+    expect(Object.keys(cases)).toEqual(CHANGE_KEYS);
+    for (const [key, [type, data]] of Object.entries(cases)) {
+      const [result] = await perform(key, type, data);
+      expect(Object.keys(op(key).sample).sort()).toEqual(Object.keys(result).sort());
+      expect(result).toMatchObject({ id: 'evt_1', eventId: 'evt_1', eventAt: '2026-11-16T12:00:01.000Z', webhookEventId: 'evt_1' });
+      const labelled = op(key).outputFields.map((f) => f.key.split('[]')[0]);
+      const free = ['fields', 'customFields'];
+      expect(Object.keys(result).filter((k) => !labelled.includes(k) && !free.includes(k))).toEqual([]);
+    }
+  });
+
+  it('filters by board, changed field, field slug and segment', async () => {
+    const updated = cardData({ changedFields: ['title', 'value'] });
+    expect(await perform('cardUpdated', 'card.updated', updated, { boardId: 'b1', changedFields: ['value'] })).toHaveLength(1);
+    expect(await perform('cardUpdated', 'card.updated', updated, { changedFields: ['tags'] })).toHaveLength(0);
+    expect(await perform('cardUpdated', 'card.updated', updated, { boardId: 'other' })).toHaveLength(0);
+    const field = { slug: 'score', source: 'custom', oldValue: null, newValue: 0 };
+    expect(await perform('cardFieldUpdated', 'card.field_updated', cardData({ field }), { fieldSlug: 'score' })).toMatchObject([
+      { cardId: 'card1', oldValue: null, newValue: 0 },
+    ]);
+    expect(await perform('cardFieldUpdated', 'card.field_updated', cardData({ field }), { fieldSlug: 'origem' })).toHaveLength(0);
+    expect(await perform('taskCreated', 'task.created', taskData, { boardId: 'b1' })).toMatchObject([{ taskId: 'tk1', boardId: 'b1' }]);
+    expect(await perform('taskCreated', 'task.created', { ...taskData, board: null }, { boardId: 'b1' })).toHaveLength(0);
+    const segment = { documentId: 'sg1', name: 'VIP' };
+    expect(await perform('contactEnteredSegment', 'segment.contact_entered', { ...contactData, segment }, { segmentId: 'sg1' })).toMatchObject([
+      { contactId: 'ct1', segmentId: 'sg1', segmentName: 'VIP' },
+    ]);
+    expect(await perform('contactEnteredSegment', 'segment.contact_entered', { ...contactData, segment }, { segmentId: 'sg2' })).toHaveLength(0);
+  });
+
+  it('performList uses the fictional samples of the event', async () => {
+    const scope = api().get('/api/webhook-subscriptions/samples').query({ event: 'task.completed' }).reply(200, { data: [taskData] });
+    const [result] = await run('taskCompletedInstant', 'performList', { boardId: 'b1' });
+    expect(result).toMatchObject({ id: 'evt_sample_task.completed', taskId: 'tk1' });
+    scope.done();
   });
 });
