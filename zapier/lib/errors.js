@@ -86,7 +86,7 @@ function toPerpetuusError(z, statusCode, body, headers) {
         (typeof details?.requiredScope === 'string' ? details.requiredScope : undefined);
       if (scope) {
         return new z.errors.Error(
-          `The Perpetuus API key is missing the "${scope}" scope. Create a key with the crm:write scope (it includes crm:read).`,
+          `The Perpetuus API key is missing the "${scope}" scope. Create a key with the ${scope.split(':')[0]}:write scope (it includes ${scope.split(':')[0]}:read).`,
           'MissingScope',
           403,
         );
@@ -130,9 +130,12 @@ function toPerpetuusError(z, statusCode, body, headers) {
   }
 }
 
+/** Same purpose as `inputError`, for code without access to `z` (see lib/action.js). */
+class PerpetuusInputError extends Error {}
+
 /** Error for invalid user input caught before calling the API. */
 function inputError(z, message) {
   return new z.errors.Error(message, 'InvalidInput', 400);
 }
 
-module.exports = { parseRetryAfter, toPerpetuusError, inputError };
+module.exports = { parseRetryAfter, toPerpetuusError, inputError, PerpetuusInputError };

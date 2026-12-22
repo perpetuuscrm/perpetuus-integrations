@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Perpetuus operations of the v1 contract, ported from n8n/nodes/Perpetuus/shared/operations.ts.
+ * Perpetuus operations of the v1 contract, ported from n8n-nodes-perpetuus: nodes/Perpetuus/shared/operations.ts.
  * Each function takes the client from lib/client.js and documents the REST calls it makes.
  */
 const { CARD_POPULATE, MAX_PAGE_SIZE, NON_VALUE_FIELD_TYPES } = require('./constants');
@@ -41,10 +41,9 @@ function toList(value) {
 /** Reads `{ data, meta.pagination }` pages until `limit` items were collected. */
 async function paginate(client, path, query, limit) {
   const out = [];
-  for (let page = 1; ; page++) {
-    const remaining = limit - out.length;
-    if (remaining <= 0) break;
-    const pageSize = Math.min(MAX_PAGE_SIZE, remaining);
+  // The page size cannot change between pages: the API skips `(page - 1) * pageSize` records.
+  const pageSize = Math.min(MAX_PAGE_SIZE, limit);
+  for (let page = 1; out.length < limit; page++) {
     const response = await client.request('GET', path, {
       query: { ...query, pagination: { page, pageSize } },
     });
@@ -57,6 +56,14 @@ async function paginate(client, path, query, limit) {
   return out.slice(0, limit);
 }
 
+/** Drops blank entries: Perpetuus would save them over the current value. */
+function filledFields(fields) {
+  const filled = Object.entries(fields || {})
+    .filter(([key, value]) => String(key).trim() && value !== undefined && value !== null && String(value).trim() !== '')
+    .map(([key, value]) => [String(key).trim(), value]);
+  return filled.length ? Object.fromEntries(filled) : undefined;
+}
+
 // ─── Contacts ────────────────────────────────────────────────────────────────
 
 /** POST /contacts/upsert */
@@ -66,11 +73,7 @@ async function upsertContact(client, input) {
   if (!email && !phone) {
     throw inputError(client.z, 'Provide an email or a phone to find or create the contact.');
   }
-  const customFields = {};
-  for (const [key, value] of Object.entries(input.customFields || {})) {
-    if (!String(key).trim() || value === undefined || value === null || value === '') continue;
-    customFields[String(key).trim()] = value;
-  }
+  const customFields = filledFields(input.customFields) ?? {};
   const data = compact({
     name: text(input.name),
     email,
@@ -361,6 +364,7 @@ async function listBoardMembers(client, boardId) {
 }
 
 module.exports = {
+  filledFields,
   paginate,
   upsertContact,
   findContacts,

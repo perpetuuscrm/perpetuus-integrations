@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * Instant (REST Hook) versions of the card, phase and contact triggers, plus New Message,
- * Message Status Updated and New Conversation.
+ * Instant (REST Hook) versions of the card, phase, contact and task triggers, plus the
+ * conversation, update and segment events.
  *
  * New keys, because Zapier treats a polling → hook change of an existing trigger as breaking:
  * Zaps built on the polling keys (`newCard`, `cardEnteredPhase`, `newContact`) keep working
@@ -196,7 +196,159 @@ const conversationCreated = hookTrigger({
   outputFields: samples.conversationCreatedEventOutputFields,
 });
 
+const optionalBoard = (what) =>
+  boardField({ required: false, helpText: `Only ${what} of this board. Leave empty to watch every board.` });
+const changedFieldsInput = (choices) => ({
+  key: 'changedFields',
+  label: 'Changed Fields',
+  list: true,
+  required: false,
+  choices,
+  helpText: 'Only trigger when at least one of these fields changed. Leave empty for every update.',
+});
+const fieldSlugInput = (helpText) => ({ key: 'fieldSlug', label: 'Field', required: false, helpText });
+const segmentInput = {
+  key: 'segmentId',
+  label: 'Segment',
+  required: false,
+  dynamic: 'segmentList.id.name',
+  helpText:
+    'Only this segment. Leave empty for every segment. Segments are recalculated on a schedule, so the trigger can take up to 6 hours.',
+};
+
+/** Update, task and segment triggers: every result comes from the webhook (no list route has the change). */
+const changeTrigger = (event, noun, label, description, inputFields, key = event) =>
+  hookTrigger({
+    key,
+    event,
+    noun,
+    label,
+    description,
+    inputFields,
+    sample: samples.changeEvents[event],
+    outputFields: samples.changeEventOutputFields[event],
+  });
+
+const cardUpdated = changeTrigger(
+  'cardUpdated',
+  'Card',
+  'Card Updated',
+  'Triggers when the title, description, value, due date, phase, contact, assignees or tags of a card change.',
+  [
+    optionalBoard('cards'),
+    changedFieldsInput({
+      title: 'Title',
+      description: 'Description',
+      value: 'Value',
+      dueDate: 'Due Date',
+      currentPhase: 'Phase',
+      contact: 'Contact',
+      assignees: 'Assignees',
+      tags: 'Tags',
+    }),
+  ],
+);
+const cardFieldUpdated = changeTrigger(
+  'cardFieldUpdated',
+  'Card Field',
+  'Card Field Updated',
+  'Triggers when a custom field, the title, the description or the due date of a card changes, with the old and new value.',
+  [
+    optionalBoard('cards'),
+    fieldSlugInput('Only this field: the slug of a custom field, `title`, `description` or `dueDate`. Leave empty for every field.'),
+  ],
+);
+const cardTagsChanged = changeTrigger(
+  'cardTagsChanged',
+  'Card Tag',
+  'Card Tags Changed',
+  'Triggers when tags are added to or removed from a card.',
+  [optionalBoard('cards')],
+);
+const cardAssigneeChanged = changeTrigger(
+  'cardAssigneeChanged',
+  'Card Assignee',
+  'Card Assignee Changed',
+  'Triggers when someone is added to or removed from the assignees of a card.',
+  [optionalBoard('cards')],
+);
+const contactUpdated = changeTrigger(
+  'contactUpdated',
+  'Contact',
+  'Contact Updated',
+  'Triggers when one or more fields of a contact change.',
+  [],
+);
+const contactFieldUpdated = changeTrigger(
+  'contactFieldUpdated',
+  'Contact Field',
+  'Contact Field Updated',
+  'Triggers when a contact field changes, once per field, with the old and new value.',
+  [
+    fieldSlugInput(
+      'Only this field: `name`, `email`, `phone`, `contact_type`, `cpf`, `cnpj`, `address`, `city`, `state`, `country`, `postal_code`, `birthdate`, `first_buy_date` or the key of a custom field. Leave empty for every field.',
+    ),
+  ],
+);
+const taskCreated = changeTrigger('taskCreated', 'Task', 'New Task', 'Triggers when a new task is created.', [
+  optionalBoard('tasks'),
+]);
+const taskUpdated = changeTrigger(
+  'taskUpdated',
+  'Task',
+  'Task Updated',
+  'Triggers when a task changes, except for its completion.',
+  [
+    optionalBoard('tasks'),
+    changedFieldsInput({
+      name: 'Name',
+      description: 'Description',
+      dueDate: 'Due Date',
+      type: 'Type',
+      priority: 'Priority',
+      taskStatus: 'Status',
+      recurrence: 'Recurrence',
+      card: 'Card',
+      assignees: 'Assignees',
+    }),
+  ],
+);
+// New key: `taskCompleted` is the polling trigger, kept hidden for the Zaps that already use it.
+const taskCompletedInstant = changeTrigger(
+  'taskCompleted',
+  'Task',
+  'Task Completed',
+  'Triggers when a task moves to a completed status.',
+  [optionalBoard('tasks')],
+  'taskCompletedInstant',
+);
+const contactEnteredSegment = changeTrigger(
+  'contactEnteredSegment',
+  'Segment Contact',
+  'Contact Entered Segment',
+  'Triggers when a segment is recalculated and now includes the contact.',
+  [segmentInput],
+);
+const contactLeftSegment = changeTrigger(
+  'contactLeftSegment',
+  'Segment Contact',
+  'Contact Left Segment',
+  'Triggers when a segment is recalculated and no longer includes the contact.',
+  [segmentInput],
+);
+
 module.exports = {
+  cardUpdated,
+  cardFieldUpdated,
+  cardTagsChanged,
+  cardAssigneeChanged,
+  contactUpdated,
+  contactFieldUpdated,
+  taskCreated,
+  taskUpdated,
+  taskCompletedInstant,
+  contactEnteredSegment,
+  contactLeftSegment,
   newCardInstant,
   cardEnteredPhaseInstant,
   newContactInstant,

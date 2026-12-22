@@ -1,3 +1,11 @@
+## 1.3.0 (unreleased)
+
+- 19 new actions: Delete Card, Delete Contact (both permanent), Update Contact, Add Note to Contact, Update Card, Remove Tags From Card, Add Comment to Card, Update Task, Complete Task, Create Tag, Create Product, Create Quote, Activate Quote, Send WhatsApp Message, Send WhatsApp Template, Send WhatsApp File, Add Internal Note to Conversation, Update Conversation Status and API Request (any route except `DELETE`).
+- 14 new searches: Get Contact by ID, Get Card by ID, Find Cards of a Contact, Find Activities of a Contact, Find Comments of a Card, Find Task, Find Conversation, Find Messages of a Conversation, Find Quote (with the PDF), Find Product, Find Board, Get Board Structure, Get Board Report and Find Contacts in Segment.
+- 11 new instant triggers: Card Updated, Card Field Updated, Card Tags Changed, Card Assignee Changed, Contact Updated, Contact Field Updated, New Task, Task Updated, Task Completed, Contact Entered Segment and Contact Left Segment. They need the Perpetuus API 1.4.0.
+- The polling Task Completed is hidden for new Zaps and labelled "(Polling)"; existing Zaps keep working.
+- The WhatsApp actions and searches need the `chat:write` / `chat:read` scope on the API key.
+
 ## 1.2.0 (unreleased)
 
 - Two new instant triggers (REST Hooks, `chat:read` scope, board optional):

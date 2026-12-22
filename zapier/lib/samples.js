@@ -192,6 +192,55 @@ const conversationCreatedEvent = {
   webhookEventId: 'evt_4a9e2b7c-1d3f-4e5a-8b6c-0d2e4f6a8b10',
 };
 
+const EVENT_ID = 'evt_1c7d9e3b-5a2f-4b8c-9d61-7e0f3a2b4c5d';
+const EVENT_AT = '2026-12-10T12:00:00.000Z';
+/** Result of the update, task and segment triggers: `id` is the delivery, not the record. */
+const changeEvent = (entity, entityKey, extra) => ({
+  ...entity,
+  [entityKey]: entity.id,
+  ...extra,
+  id: EVENT_ID,
+  eventId: EVENT_ID,
+  eventAt: EVENT_AT,
+  webhookEventId: EVENT_ID,
+});
+const openTask = { ...task, status: 'pending', completedAt: null };
+const segment = { segmentId: 'sg6h7j8k9l0q1w2e3r4t5y', segmentName: 'Customers of São Paulo' };
+const cityChange = { slug: 'city', source: 'native', oldValue: 'Campinas', newValue: 'São Paulo' };
+const changeEvents = {
+  cardUpdated: changeEvent(card, 'cardId', { changedFields: ['title', 'value'] }),
+  cardFieldUpdated: changeEvent(card, 'cardId', {
+    fieldSlug: 'origem',
+    fieldSource: 'custom',
+    oldValue: 'Referral',
+    newValue: 'Website',
+  }),
+  cardTagsChanged: changeEvent(card, 'cardId', {
+    addedTagIds: card.tagIds,
+    addedTagNames: card.tagNames,
+    removedTagIds: ['tg0a9s8d7f6g5h4j3k2l1z'],
+    removedTagNames: ['Cold lead'],
+  }),
+  cardAssigneeChanged: changeEvent(card, 'cardId', {
+    addedAssigneeIds: task.assigneeIds,
+    addedAssigneeEmails: ['joao.souza@example.com'],
+    removedAssigneeIds: [],
+    removedAssigneeEmails: [],
+  }),
+  contactUpdated: changeEvent(contact, 'contactId', { changedFields: ['city'], changes: [cityChange] }),
+  contactFieldUpdated: changeEvent(contact, 'contactId', {
+    fieldSlug: cityChange.slug,
+    fieldSource: cityChange.source,
+    oldValue: cityChange.oldValue,
+    newValue: cityChange.newValue,
+  }),
+  taskCreated: changeEvent(openTask, 'taskId', { boardId: card.boardId }),
+  taskUpdated: changeEvent(openTask, 'taskId', { boardId: card.boardId, changedFields: ['dueDate'] }),
+  taskCompleted: changeEvent(task, 'taskId', { boardId: card.boardId }),
+  contactEnteredSegment: changeEvent(contact, 'contactId', segment),
+  contactLeftSegment: changeEvent(contact, 'contactId', segment),
+};
+
 const contactOutputFields = [
   { key: 'id', label: 'Contact ID', type: 'string' },
   { key: 'name', label: 'Name' },
@@ -333,7 +382,60 @@ const conversationCreatedOutputFields = [
 /** Extra field of the instant triggers: the id of the webhook delivery envelope (`evt_…`). */
 const webhookEventIdField = { key: 'webhookEventId', label: 'Webhook Event ID', type: 'string' };
 
+const changedFieldsField = { key: 'changedFields', label: 'Changed Fields', list: true };
+const fieldChangeFields = [
+  { key: 'fieldSlug', label: 'Changed Field' },
+  { key: 'fieldSource', label: 'Field Source (native, custom)' },
+  { key: 'oldValue', label: 'Old Value' },
+  { key: 'newValue', label: 'New Value' },
+];
+const segmentFields = [
+  { key: 'segmentId', label: 'Segment ID' },
+  { key: 'segmentName', label: 'Segment Name' },
+];
+const taskBoardField = { key: 'boardId', label: 'Board ID' };
+const changeOutputFields = (entityKey, entityLabel, entityFields, extra) => [
+  ...eventOutputFields(entityKey, entityLabel),
+  ...extra,
+  ...entityFields.filter((field) => field.key !== 'id' && field.key !== entityKey),
+  webhookEventIdField,
+];
+const cardChange = (extra) => changeOutputFields('cardId', 'Card ID', cardOutputFields, extra);
+const contactChange = (extra) => changeOutputFields('contactId', 'Contact ID', contactOutputFields, extra);
+const taskChange = (extra) => changeOutputFields('taskId', 'Task ID', taskOutputFields, extra);
+const changeEventOutputFields = {
+  cardUpdated: cardChange([changedFieldsField]),
+  cardFieldUpdated: cardChange(fieldChangeFields),
+  cardTagsChanged: cardChange([
+    { key: 'addedTagIds', label: 'Added Tag IDs', list: true },
+    { key: 'addedTagNames', label: 'Added Tag Names', list: true },
+    { key: 'removedTagIds', label: 'Removed Tag IDs', list: true },
+    { key: 'removedTagNames', label: 'Removed Tag Names', list: true },
+  ]),
+  cardAssigneeChanged: cardChange([
+    { key: 'addedAssigneeIds', label: 'Added Assignee IDs', list: true },
+    { key: 'addedAssigneeEmails', label: 'Added Assignee Emails', list: true },
+    { key: 'removedAssigneeIds', label: 'Removed Assignee IDs', list: true },
+    { key: 'removedAssigneeEmails', label: 'Removed Assignee Emails', list: true },
+  ]),
+  contactUpdated: contactChange([
+    changedFieldsField,
+    { key: 'changes[]slug', label: 'Changes Field' },
+    { key: 'changes[]source', label: 'Changes Field Source' },
+    { key: 'changes[]oldValue', label: 'Changes Old Value' },
+    { key: 'changes[]newValue', label: 'Changes New Value' },
+  ]),
+  contactFieldUpdated: contactChange(fieldChangeFields),
+  taskCreated: taskChange([taskBoardField]),
+  taskUpdated: taskChange([taskBoardField, changedFieldsField]),
+  taskCompleted: taskChange([taskBoardField]),
+  contactEnteredSegment: contactChange(segmentFields),
+  contactLeftSegment: contactChange(segmentFields),
+};
+
 module.exports = {
+  changeEvents,
+  changeEventOutputFields,
   contact,
   upsertedContact,
   card,

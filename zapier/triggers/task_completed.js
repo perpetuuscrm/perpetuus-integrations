@@ -11,9 +11,11 @@ module.exports = {
   key: 'taskCompleted',
   noun: 'Task',
   display: {
-    label: 'Task Completed',
+    label: 'Task Completed (Polling)',
     description:
       'Triggers when a task is completed for the first time. Reopening and completing it again does not trigger.',
+    // Replaced by the instant `taskCompletedInstant`; Zaps already using this key keep working.
+    hidden: true,
   },
   operation: {
     type: 'polling',

@@ -15,9 +15,14 @@ const createCard = require('./creates/create_card');
 const moveCard = require('./creates/move_card');
 const addCardTags = require('./creates/add_card_tags');
 const createTask = require('./creates/create_task');
+const crmCreates = require('./creates/crm');
+const conversationCreates = require('./creates/conversations');
+const { createQuote, activateQuote } = require('./creates/quotes');
 
 const findContact = require('./searches/find_contact');
 const findCard = require('./searches/find_card');
+const moreSearches = require('./searches/more');
+const { hydrators } = require('./lib/files');
 
 const byKey = (...operations) =>
   Object.fromEntries(operations.map((operation) => [operation.key, operation]));
@@ -40,6 +45,17 @@ module.exports = {
     instant.newMessage,
     instant.messageStatusUpdated,
     instant.conversationCreated,
+    instant.cardUpdated,
+    instant.cardFieldUpdated,
+    instant.cardTagsChanged,
+    instant.cardAssigneeChanged,
+    instant.contactUpdated,
+    instant.contactFieldUpdated,
+    instant.taskCreated,
+    instant.taskUpdated,
+    instant.taskCompletedInstant,
+    instant.contactEnteredSegment,
+    instant.contactLeftSegment,
     newCard,
     cardEnteredPhase,
     newContact,
@@ -47,9 +63,21 @@ module.exports = {
     ...Object.values(dropdowns),
   ),
 
-  creates: byKey(upsertContact, createCard, moveCard, addCardTags, createTask),
+  hydrators,
 
-  searches: byKey(findContact, findCard),
+  creates: byKey(
+    upsertContact,
+    createCard,
+    moveCard,
+    addCardTags,
+    createTask,
+    ...Object.values(crmCreates),
+    ...Object.values(conversationCreates),
+    createQuote,
+    activateQuote,
+  ),
+
+  searches: byKey(findContact, findCard, ...Object.values(moreSearches)),
 
   searchOrCreates: {
     [findContact.key]: {
